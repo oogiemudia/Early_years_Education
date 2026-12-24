@@ -15,7 +15,10 @@ def check(name, ok, info=''): results.append((name, bool(ok), str(info)[:300]));
 def step(name):
     def d(f):
         try: f()
-        except Exception as e: check(name, False, repr(e))
+        except Exception as e:
+            check(name, False, repr(e))
+            try: launch(); globals()['p'] = Page()
+            except Exception: pass
     return d
 class Page:
     def __init__(s):
@@ -35,7 +38,7 @@ class Page:
             m = json.loads(s.ws.recv())
             if m.get('id') == s.n:
                 r = m.get('result', {}); assert 'exceptionDetails' not in r, json.dumps(r.get('exceptionDetails'))[:300]; return r.get('result', {}).get('value')
-def launch(*extra): sh(f'am start -W -n {P}/.Main ' + ' '.join(extra)); time.sleep(3)
+def launch(*extra): sh(f'am start -n {P}/.Main ' + ' '.join(extra)); time.sleep(6)
 def ui(): sh('uiautomator dump /sdcard/u.xml', t=90); return sh('cat /sdcard/u.xml')
 def tap(pat):
     for _ in range(4):
@@ -66,7 +69,7 @@ def _():
     p.js("document.querySelector('[data-a=restore]').click()"); time.sleep(5); shot('01b-picker')
     if not tap('Zuri-starter.json'): tap('Show roots'); tap('Downloads'); tap('Zuri-starter.json')
     ok = until("__sbs.state.kids.length===1&&__sbs.state.kids[0].name==='Zuri'&&__sbs.state.kids[0].levels.needs===3"); time.sleep(2); shot('01c-opened'); check('opening a starter file', ok)
-    sh(f'pm clear {P}'); launch(); p = Page()
+    tap('Allow'); sh('input keyevent 3'); time.sleep(2); sh(f'pm clear {P}'); time.sleep(3); launch(); p = Page()
 @step('first-time setup')
 def _():
     p.js("(async()=>{const w=()=>new Promise(r=>setTimeout(r,250)),c=s=>document.querySelector(s).click();document.querySelector('#fn').value='Ada';document.querySelector('#fb').value='2023-07';c('[data-a=sunext]');await w();c('[data-a=peg][data-v=lion]');await w();c('[data-a=sunext]');await w();c('[data-v=peers]');await w();c('[data-v=needs]');await w();c('[data-a=sunext]');await w();c('[data-a=sudone]');await w()})()"); shot('02-today')
@@ -116,15 +119,18 @@ def _():
     check('games open', True)
 @step('photo')
 def _():
-    p.js("window.__ph=null;DEVICE.photo('camera').then(r=>{window.__ph=r});1"); time.sleep(6); shot('10-camera'); 
-    for _i in range(9):
-        x = ui()
-        if P in x: break
-        for w in ('NEXT|Next|Got it|While using the app|Allow only while using the app|Not now|Deny', 'Done|OK|Save|Use photo', 'Shutter|Shutter button|Take photo|Capture photo'):
-            if re.search('(?:text|content-desc)="(?:%s)"' % w, x): tap(w); break
-        else: sh('input keyevent 27')
-        time.sleep(4)
-    shot('10b-after'); r = p.js('window.__ph'); launch(); check('photo saved', r and r.get('name') and p.js("DEVICE.readFile('%s').length" % r['name']) > 500, r)
+    for attempt in range(2):  # the camera app may ask its own questions first and lose the first photo
+        p.js("window.__ph=null;DEVICE.photo('camera').then(r=>{window.__ph=r});1"); time.sleep(6); shot('10-camera')
+        for _i in range(6):
+            x = ui()
+            if P in x: break
+            for w in ('NEXT|Next|Got it|While using the app|Allow only while using the app|Not now|Deny', 'Done|OK|Save|Use photo', 'Shutter|Shutter button|Take photo|Capture photo'):
+                if re.search('(?:text|content-desc)="(?:%s)"' % w, x): tap(w); break
+            else: sh('input keyevent 27')
+            time.sleep(4)
+        time.sleep(2); r = p.js('window.__ph'); launch()
+        if r and r.get('name'): break
+    check('photo saved', r and r.get('name') and p.js("DEVICE.readFile('%s').length" % r['name']) > 500, r)
 @step('widget')
 def _():
     p.js("(()=>{const k=__sbs.state.kids[0];k.log=k.log.filter(l=>l.slot!=='bed');__sbs.sync();return 1})()"); ok = p.js('DEVICE.pinWidget()'); time.sleep(4); shot('11-pin'); added = tap('Add automatically|Add to home screen|Add|ADD AUTOMATICALLY'); time.sleep(3); sh('input keyevent 3'); time.sleep(2)
