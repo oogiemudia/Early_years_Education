@@ -68,7 +68,9 @@ public final class Main extends Activity implements ReadAloud.Listener {
     }
     /** Starts the page, from a newer downloaded set when there is one (see LiveUpdate). */
     void reload() { runOnUiThread(() -> { ready = false; chat.hide(); if (dictation != null) dictation.cancel(); set = LiveUpdate.choose(this); web.loadUrl(HOME + "index.html"); }); }
-    void update(boolean asked) { LiveUpdate.check(this, asked, (state, page) -> { if (asked || "ready".equals(state)) try { reply("update", new JSONObject().put("state", state).put("page", page).put("asked", asked)); } catch (JSONException e) { /* plain types only */ } }); }
+    void update(boolean asked) { LiveUpdate.check(this, asked, (state, page) -> { if (asked || "ready".equals(state)) try { reply("update", new JSONObject().put("state", state).put("page", page).put("asked", asked)); } catch (JSONException e) { /* plain types only */ } });
+        SelfUpdate.look(this, asked, state -> { if (asked || "ready".equals(state)) app(state); }); }
+    void app(String state) { try { reply("app", new JSONObject().put("state", state)); } catch (JSONException e) { /* plain types only */ } }
 
     private final class Client extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return serve(r.getUrl()); }

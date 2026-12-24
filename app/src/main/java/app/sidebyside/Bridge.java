@@ -176,6 +176,13 @@ final class Bridge {
         });
     }
 
+    /* ---- the whole app replacing itself (see SelfUpdate) ---- */
+    @JavascriptInterface public String appStatus() { return SelfUpdate.status(a); }
+    @JavascriptInterface public void appCtl(String c) {
+        if ("now".equals(c)) SelfUpdate.run(a, true, false, a::app); else if ("seen".equals(c)) SelfUpdate.prefs(a).edit().putString("appNew", "").apply();
+        else if ("allow".equals(c)) a.runOnUiThread(() -> { try { a.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + a.getPackageName()))); } catch (Exception e) { try { a.startActivity(new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)); } catch (Exception x) { /* nothing more to try */ } } });
+    }
+
     /* ---- updates (see LiveUpdate) ---- */
     @JavascriptInterface public String liveStatus() { return LiveUpdate.status(a, a.set); }
     @JavascriptInterface public void pageReady(int n) { LiveUpdate.confirm(a, n); }

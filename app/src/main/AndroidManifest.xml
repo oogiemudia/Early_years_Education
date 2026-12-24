@@ -3,6 +3,10 @@
     <!-- For the library, the tutor and updates, each in its own window. The page that holds a family's notes has the
          network switched off (Main.onCreate) and every address but the app's own files is refused (Main.serve). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only so the app can replace itself with a newer version signed by the same key (SelfUpdate). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -23,7 +27,7 @@
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
     </queries>
-    <application android:label="@string/app" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false" android:fullBackupContent="false" android:supportsRtl="true" android:hardwareAccelerated="true" android:usesCleartextTraffic="false">
+    <application android:name=".App" android:label="@string/app" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false" android:fullBackupContent="false" android:supportsRtl="true" android:hardwareAccelerated="true" android:usesCleartextTraffic="false">
         <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|fontScale|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -40,6 +44,8 @@
         <activity android:name=".AlarmActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity="" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@style/Alarm" />
         <service android:name=".AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".ReadAloudService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".SelfUpdate" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".SelfUpdate$Result" android:exported="false" />
         <receiver android:name=".Alarms" android:exported="false" />
         <receiver android:name=".Boot" android:exported="true">
             <intent-filter>

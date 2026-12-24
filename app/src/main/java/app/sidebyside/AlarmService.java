@@ -43,6 +43,7 @@ public class AlarmService extends Service {
     static final long RING_MS = 5 * 60 * 1000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    static volatile boolean on; // ringing now, so an update waits
     private MediaPlayer player;
     private Ringtone ringtone;
     private Vibrator vibrator;
@@ -82,6 +83,7 @@ public class AlarmService extends Service {
         } else {
             startForeground(NOTIF_ID, n);
         }
+        on = true;
         startRinging();
         handler.removeCallbacks(timeout);
         handler.postDelayed(timeout, RING_MS);
@@ -91,6 +93,7 @@ public class AlarmService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(timeout);
+        on = false;
         stopRinging();
         super.onDestroy();
     }
