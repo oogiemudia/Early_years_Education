@@ -1,0 +1,40 @@
+PASS  the family page loads and can’t reach the internet  
+PASS  opening a starter file  
+PASS  asks before sending reminders  
+PASS  first-time setup  
+PASS  a reminder is set with the phone  
+PASS  activity page and Back  
+PASS  saved after a restart  
+PASS  reminder repeats until done  
+PASS  "We did it" on the reminder stops it  
+PASS  and the app knows it was done  
+PASS  nursery theme shared from another app  
+PASS  the alarm fills the screen of a locked phone  
+PASS  it rings on the alarm volume  
+PASS  snooze sets it for ten minutes later  
+PASS  "We did it" on the alarm stops it and is remembered  
+PASS  the app can see what the phone allows  
+PASS  the tutor opens in its own window and can’t see the app  
+PASS  the prompts say my child, not the name  
+PASS  Back closes the tutor  
+PASS  library pages open inside the app  
+PASS  Save keeps a page  
+PASS  Listen reads a page and shows its player  
+PASS  videos open on their own screen and Back returns  
+PASS  follows the phone’s dark mode  
+PASS  share sheet opens for the nursery page  
+PASS  print screen opens  
+PASS  talk and pause listens and stops  
+PASS  recording a word  
+PASS  camera mirror  
+PASS  Speak starts, stops and says why  
+PASS  speech does not crash  
+PASS  find game opens  
+PASS  count game opens  
+PASS  trace game opens  
+PASS  game tiles are filled  
+PASS  photo saved  
+PASS  widget on the home screen  
+PASS  "We did it" on the widget moves it on  
+PASS  no crashes or script errors  
+PASS  after switching the phone off and on, reminders are still set  
