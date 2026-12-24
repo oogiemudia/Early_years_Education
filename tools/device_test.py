@@ -53,15 +53,29 @@ adb('uninstall', P); print(adb('install', APK, t=180)[-60:]); adb('logcat', '-c'
 def _():
     r = p.js("(async()=>{await document.fonts.ready;return {u:location.href,b:typeof NativeBridge,s:isSecureContext,f:document.fonts.check('16px \"Side Reader\"'),t:document.querySelector('h1').textContent,img:await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src='photos/duck.webp'}),out:await fetch('https://example.com').then(()=>'reached',()=>'blocked')}})()")
     check('pages load without internet', r['b'] == 'object' and r['img'] > 0 and r['t'] == 'Side by Side' and r['out'] == 'blocked', r)
-if api >= 33: sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
+def until(code, secs=25):
+    for _ in range(secs * 2):
+        if p.js(code): return True
+        time.sleep(.5)
+    return False
+@step('opening a starter file')
+def _():
+    global p
+    open('/tmp/starter.json', 'w').write(json.dumps({'app': 'side-by-side', 'v': 1, 'state': {'pace': 'light', 'kids': [{'id': 'test1234', 'name': 'Zuri', 'pron': 'she', 'levels': {'needs': 3}, 'goals': ['Take turns']}]}}))
+    adb('push', '/tmp/starter.json', '/sdcard/Download/Zuri-starter.json'); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/Zuri-starter.json'); time.sleep(2)
+    p.js("document.querySelector('[data-a=restore]').click()"); time.sleep(5); shot('01b-picker')
+    if not tap('Zuri-starter.json'): tap('Show roots'); tap('Downloads'); tap('Zuri-starter.json')
+    ok = until("__sbs.state.kids.length===1&&__sbs.state.kids[0].name==='Zuri'&&__sbs.state.kids[0].levels.needs===3"); time.sleep(2); shot('01c-opened'); check('opening a starter file', ok)
+    sh(f'pm clear {P}'); launch(); p = Page()
 @step('first-time setup')
 def _():
     p.js("(async()=>{const w=()=>new Promise(r=>setTimeout(r,250)),c=s=>document.querySelector(s).click();document.querySelector('#fn').value='Ada';document.querySelector('#fb').value='2023-07';c('[data-a=sunext]');await w();c('[data-a=peg][data-v=lion]');await w();c('[data-a=sunext]');await w();c('[data-v=peers]');await w();c('[data-v=needs]');await w();c('[data-a=sunext]');await w();c('[data-a=sudone]');await w()})()"); shot('02-today')
+    if api >= 33: check('asks before sending reminders', tap('Allow')); time.sleep(1)
     r = p.js("({n:__sbs.state.kids.length,say:document.querySelector('.say').textContent})"); check('first-time setup', r['n'] == 1, r)
     a = sh(f'dumpsys alarm | grep -A12 {P} | head -40'); check('a reminder is set with the phone', 'app.sidebyside.RING' in a or P in a, a[:200])
 @step('activity page and Back')
 def _():
-    p.js("document.querySelector('.now [data-a=act]').click()"); shot('03-activity'); sh('input keyevent 4'); time.sleep(1.5); check('activity page and Back', p.js("!!document.querySelector('.tabs')"))
+    p.js("document.querySelector('.now [data-a=act]').click()"); a = until("!!document.querySelector('.steps')&&!document.querySelector('.tabs')"); time.sleep(3); shot('03-activity'); sh('input keyevent 4'); check('activity page and Back', a and until("!!document.querySelector('.tabs')"))
 @step('saved after a restart')
 def _():
     global p; p.js("document.querySelector('.now [data-a=did]').click()"); n = p.js('__sbs.state.kids[0].log.length'); sh(f'am force-stop {P}'); launch(); p = Page(); check('saved after a restart', p.js('__sbs.state.kids[0].log.length') == n == 1, n)
@@ -70,12 +84,16 @@ def _():
     sh('input keyevent 3'); k = p.js('__sbs.state.kids[0].id')
     p.js("NativeBridge.schedule(JSON.stringify([{id:'%s|2026-12-28|bed',at:Date.now()+8000,slot:'play',slotName:'Playtime',title:'Playtime: Whose sock?',say:'Mine! Yours!',body:'Hold up a sock: \u201cWhose is it?\u201d'}]),1,'20:30')" % k)
     def up(): return 'tag=' + k in sh('dumpsys notification --noredact | grep -E "NotificationRecord|tag="').replace('tag=null', '') or k in sh('dumpsys notification --noredact | grep NotificationRecord')
-    time.sleep(14); one = up(); sh('cmd statusbar expand-notifications'); shot('04-reminder'); sh('cmd statusbar collapse'); sh('service call notification 1'); time.sleep(60); two = up(); check('reminder repeats until done', one and two, (one, two))
-    sh('cmd statusbar expand-notifications'); time.sleep(2); ok = tap('We did it|WE DID IT'); time.sleep(2); sh('cmd statusbar collapse'); gone = not up(); check('"We did it" on the reminder stops it', ok and gone, (ok, gone))
+    t0 = time.time()
+    while not up() and time.time() - t0 < 90: time.sleep(2)
+    one = up(); print('first reminder after', round(time.time() - t0), 's, set for 8'); sh('cmd statusbar expand-notifications'); shot('04-reminder'); sh('cmd statusbar collapse'); sh('service call notification 1'); time.sleep(3); cleared = not up(); t0 = time.time()
+    while not up() and time.time() - t0 < 130: time.sleep(3)
+    two = cleared and up(); print('came back after', round(time.time() - t0), 's'); check('reminder repeats until done', one and two, (one, two))
+    sh('cmd statusbar expand-notifications'); time.sleep(2); ok = tap('We did it|WE DID IT'); time.sleep(8); sh('cmd statusbar collapse'); gone = not up(); check('"We did it" on the reminder stops it', ok and gone, (ok, gone))
     launch(); check('and the app knows it was done', p.js("__sbs.state.kids[0].log.some(l=>l.slot==='bed'&&l.d==='2026-12-28')"), p.js('JSON.stringify(__sbs.state.kids[0].log)'))
 @step('nursery theme shared from another app')
 def _():
-    launch('-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "We\\ are\\ learning\\ about\\ farm\\ animals"'); shot('05-theme'); check('nursery theme shared from another app', p.js("__sbs.state.kids[0].theme.id") == 'farm', p.js("JSON.stringify(__sbs.state.kids[0].theme)"))
+    launch('-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "We are learning about farm animals"'); shot('05-theme'); check('nursery theme shared from another app', p.js("__sbs.state.kids[0].theme.id") == 'farm', p.js("JSON.stringify(__sbs.state.kids[0].theme)"))
 @step('nursery page')
 def _():
     p.js("document.querySelector('[data-a=sharepdf]').click()"); time.sleep(3); shot('06-share'); a = sh('dumpsys activity activities | grep -iE "mResumed|topResumed" | head -2'); check('share sheet opens for the nursery page', 'chooser' in a.lower() or 'resolver' in a.lower() or 'intentresolver' in a.lower(), a); sh('input keyevent 4'); time.sleep(1.5); launch()
@@ -98,14 +116,14 @@ def _():
     check('games open', True)
 @step('photo')
 def _():
-    p.js("window.__ph=null;DEVICE.photo('camera').then(r=>{window.__ph=r});1"); time.sleep(6); shot('10-camera'); tap('NEXT|Next|Got it|While using the app|Not now'); tap('Shutter|Shutter button|Take photo|Capture photo') or sh('input keyevent 27'); time.sleep(4); tap('Done|OK|Save|Use photo'); time.sleep(4); r = p.js('window.__ph'); launch(); check('photo saved', r and r.get('name') and p.js("DEVICE.readFile('%s').length" % r['name']) > 500, r)
+    p.js("window.__ph=null;DEVICE.photo('camera').then(r=>{window.__ph=r});1"); time.sleep(6); shot('10-camera'); tap('NEXT|Next|Got it|While using the app|Not now|Deny'); tap('Shutter|Shutter button|Take photo|Capture photo') or sh('input keyevent 27'); time.sleep(4); tap('Done|OK|Save|Use photo'); time.sleep(4); r = p.js('window.__ph'); launch(); check('photo saved', r and r.get('name') and p.js("DEVICE.readFile('%s').length" % r['name']) > 500, r)
 @step('widget')
 def _():
-    p.js("__sbs.sync();1"); ok = p.js('DEVICE.pinWidget()'); time.sleep(4); shot('11-pin'); added = tap('Add automatically|Add to home screen|Add|ADD AUTOMATICALLY'); time.sleep(3); sh('input keyevent 3'); time.sleep(2)
+    k = p.js('__sbs.state.kids[0].id'); p.js("NativeBridge.schedule(JSON.stringify([{id:'%s|2026-12-28|out',at:Date.now()+3600000,slot:'out',slotName:'Out and about',title:'Out and about: Red light, green light',say:'Stop! Go!',body:'Walk, then stop.'}]),20,'20:30')" % k); ok = p.js('DEVICE.pinWidget()'); time.sleep(4); shot('11-pin'); added = tap('Add automatically|Add to home screen|Add|ADD AUTOMATICALLY'); time.sleep(3); sh('input keyevent 3'); time.sleep(2)
     for _i in range(4):
         if 'We did it' in ui() or 'Say:' in ui(): break
         sh('input swipe 900 900 100 900 200'); time.sleep(1.5)
-    shot('12-widget'); check('widget on the home screen', 'Say:' in ui(), (ok, added))
+    shot('12-widget'); check('widget on the home screen', 'Say:' in ui(), (ok, added)); t = tap('We did it'); time.sleep(8); shot('12b-widget-done'); check('"We did it" on the widget', t and 'Nothing planned' in ui())
 @step('no crashes')
 def _():
     l = adb('logcat', '-d', t=120); open(f'{OUT}/log.txt', 'w').write('\n'.join(x for x in l.splitlines() if re.search(r'AndroidRuntime|chromium|sidebyside|' + re.escape(P), x))[-60000:]); bad = [x for x in l.splitlines() if ('FATAL EXCEPTION' in x or 'Process: ' + P in x or ('CONSOLE' in x and re.search('Uncaught|Error', x)))]; mine = [x for x in bad if P in x or 'CONSOLE' in x]; check('no crashes or script errors', not mine, mine[:4])

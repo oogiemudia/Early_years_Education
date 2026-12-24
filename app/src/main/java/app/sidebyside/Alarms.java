@@ -91,7 +91,7 @@ public final class Alarms extends BroadcastReceiver {
         long now = System.currentTimeMillis(), t = midnight(now); JSONArray l = list(c);
         for (int k = 0; k < l.length(); k++) { JSONObject r = l.optJSONObject(k); long n = r == null ? 0 : r.optLong("next"); if (n > 0) t = Math.min(t, Math.max(n, now + 1000)); }
         AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent p = PendingIntent.getBroadcast(c, 1, new Intent(c, Alarms.class).setAction(RING), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
+        PendingIntent p = PendingIntent.getBroadcast(c, 1, new Intent(c, Alarms.class).setAction(RING).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
         if (l.length() == 0) { m.cancel(p); return; }
         try { m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); } catch (SecurityException e) { m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); }
     }
@@ -99,7 +99,7 @@ public final class Alarms extends BroadcastReceiver {
     static NotificationManager nm(Context c) { return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); }
     static void cancel(Context c, String id) { nm(c).cancel(id, 7); }
     private static PendingIntent tap(Context c, String action, String id) {
-        return PendingIntent.getBroadcast(c, 2, new Intent(c, Alarms.class).setAction(action).putExtra("id", id).setData(Uri.fromParts("sbs", id, null)), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
+        return PendingIntent.getBroadcast(c, 2, new Intent(c, Alarms.class).setAction(action).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("id", id).setData(Uri.fromParts("sbs", id, null)), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
     }
     static PendingIntent done1(Context c, String id) { return tap(c, DONE, id); }
     static PendingIntent open(Context c, String id) {

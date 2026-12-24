@@ -36,9 +36,9 @@ img{display:block;max-width:100%}
 /* the words to say */
 .now{position:relative;overflow:hidden;padding:22px var(--pad) 22px;min-height:360px;display:flex;flex-direction:column}
 .now .when{font-size:16px}
-.say{font-weight:700;font-size:clamp(38px,11.5vw,56px);line-height:1.08;letter-spacing:-.01em;margin:8px 0 0;max-width:12ch;overflow-wrap:break-word;position:relative;z-index:1}
-.say.long{font-size:clamp(31px,9vw,44px);max-width:13ch}
-.say.xlong{font-size:clamp(27px,7.6vw,36px);max-width:15ch}
+.say{font-weight:700;font-size:11.5vw;font-size:clamp(38px,11.5vw,56px);line-height:1.08;letter-spacing:-.01em;margin:8px 0 0;max-width:12ch;overflow-wrap:break-word;position:relative;z-index:1}
+.say.long{font-size:9vw;font-size:clamp(31px,9vw,44px);max-width:13ch}
+.say.xlong{font-size:7.6vw;font-size:clamp(27px,7.6vw,36px);max-width:15ch}
 .now .pic{position:absolute;right:-22px;bottom:78px;width:58%;max-width:300px;height:190px;object-fit:contain;object-position:right bottom}
 .now .full{border-radius:14px;right:var(--pad)}
 .now .foot{margin-top:auto;padding-top:150px;position:relative;z-index:1}
@@ -158,7 +158,7 @@ textarea{min-height:120px;resize:vertical}
 .floor{padding:10px 16px calc(14px + var(--bot));display:flex;gap:10px}.floor .btn{flex:1}
 .big{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;border-radius:24px;background:#fff;width:100%;overflow:hidden;position:relative}
 .big img{max-width:86%;min-height:0;max-height:100%;width:86%;height:100%;object-fit:contain;padding:14px 0}
-.word{font-weight:700;font-size:clamp(40px,13vw,72px);line-height:1.1;text-align:center}
+.word{font-weight:700;font-size:13vw;font-size:clamp(40px,13vw,72px);line-height:1.1;text-align:center}
 .word2{font-size:24px;text-align:center}
 .tiles{flex:1;min-height:0;display:grid;gap:14px;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
 .tile{background:#fff;border-radius:24px;display:grid;place-items:center;min-height:0;min-width:0;position:relative;overflow:hidden;transition:opacity .4s,box-shadow .2s;padding:10px}
@@ -168,7 +168,7 @@ textarea{min-height:120px;resize:vertical}
 .nums{display:flex;gap:12px;justify-content:center}.nums button{width:84px;height:84px;border-radius:22px;background:#fff;font-weight:700;font-size:44px;text-align:center}
 .halves{flex:1;min-height:0;display:flex;flex-direction:column}
 .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;transition:flex .25s,opacity .25s;opacity:.35;width:100%}
-.half.on{flex:2.6;opacity:1}.half b{font-size:clamp(34px,11vw,58px);line-height:1.1;text-align:center}
+.half.on{flex:2.6;opacity:1}.half b{font-size:11vw;font-size:clamp(34px,11vw,58px);line-height:1.1;text-align:center}
 .mirror{flex:1;min-height:0;border-radius:24px;overflow:hidden;background:var(--wash);position:relative;display:grid;place-items:center}
 .mirror video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .pad2{flex:1;min-height:0;background:#fff;border-radius:24px;position:relative;touch-action:none}
@@ -178,3 +178,6 @@ textarea{min-height:120px;resize:vertical}
 .hoop img{width:52px;height:52px;object-fit:contain}.hoop span{width:100%;text-align:center;font-weight:700;font-size:20px}
 @media (min-width:560px){.games{grid-template-columns:1fr 1fr 1fr}.now .pic{right:0}.tiles.three{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* phones whose web component hasn't been updated since about 2020 can't space things with gap */
+.old .btns>*,.old .chips>*,.old .floor>*{margin:0 8px 8px 0}.old .peg i{margin-right:10px}.old .row .th{float:left;margin-right:14px}.old .row{display:block;overflow:hidden}
