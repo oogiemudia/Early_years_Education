@@ -129,6 +129,9 @@ def _():
 @step('video')
 def _():
     p.js("DEVICE.video({id:'shplease',v:'iYebbFO9w5I',title:'Please and Thank You',start:0})"); time.sleep(14); a = 'VideoActivity' in sh('dumpsys activity activities | grep -iE "topResumed|mResumed"'); shot('05g-video'); time.sleep(4); sh('input keyevent 4'); time.sleep(3); check('videos open on their own screen and Back returns', a and 'Main' in sh('dumpsys activity activities | grep -iE "topResumed|mResumed"'))
+@step('every screen')
+def _():
+    for i, (n, o) in enumerate((('home', '{}'), ('plan', '{}'), ('play', "{sub:'foryou'}"), ('play', "{sub:'cards'}"), ('play', "{sub:'print'}"), ('nursery', "{sub:'overview'}"), ('progress', '{}'), ('more', '{}'), ('coach', '{}'), ('lesson', '{}'), ('voice', '{}'), ('evidence', '{}'))): p.js(f"__sbs.go('{n}',{o})"); time.sleep(.5); shot(f'05t-{i:02d}{n}'); w = p.js("(()=>{const s=document.querySelector('.screen');return s.scrollWidth-s.clientWidth})()"); w > 1 and check(f'{n} fits the screen', False, w)
 @step('dark')
 def _():
     sh('input keyevent 224'); sh('cmd uimode night yes'); time.sleep(5); launch(); globals()['p'] = Page(); d = p.js("getComputedStyle(document.querySelector('.appbar')).backgroundColor"); shot('05h-dark'); sh('cmd uimode night no'); time.sleep(5); launch(); globals()['p'] = Page(); l = p.js("getComputedStyle(document.querySelector('.appbar')).backgroundColor"); check('follows the phone’s dark mode', api < 29 or d != l, (d, l))
@@ -154,8 +157,8 @@ def _():
 def _(): p.js("DEVICE.say('Where is the duck?')"); time.sleep(2); check('speech does not crash', p.js('1') == 1, sh('settings get secure tts_default_synth').strip())
 @step('games')
 def _():
-    for g in ('find', 'count', 'trace'): p.js("__sbs.go('play',{sub:'games'});document.querySelector('[data-a=game][data-v=%s]').click()" % g); time.sleep(1.5); p.js("'%s'==='trace'&&document.querySelector('[data-t=a]').click()" % g); shot('09-' + g); p.js('GAMES.close()')
-    check('games open', True)
+    for g in ('find', 'count', 'trace'): p.js("__sbs.go('play',{sub:'games'});document.querySelector('[data-a=game][data-v=%s]').click()" % g); time.sleep(1.5); check(g + ' game opens', p.js('GAMES.isOpen()')); p.js("'%s'==='trace'&&document.querySelector('[data-t=a]').click()" % g); shot('09-' + g); p.js('GAMES.close()')
+    p.js("__sbs.go('play',{sub:'games'})"); check('game tiles are filled', p.js("[...document.querySelectorAll('.game')].every(g=>g.clientWidth-g.querySelector('i').offsetWidth<3)"))
 @step('photo')
 def _():
     for attempt in range(2):  # the camera app may ask its own questions first and lose the first photo
@@ -193,6 +196,10 @@ if REL:
         global p
         sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82'); adb('uninstall', P); print(adb('install', OLDER, t=180)[-40:]); launch(); p = Page()
         p.js("""(()=>{const s=__sbs.state,k=ENGINE.newKid('Amara');k.log.push({d:ENGINE.addDays(ENGINE.iso(new Date()),-1),act:'needs-2a',skill:'needs',level:2,area:'CL',slot:'bed',res:'own'});k.journal.push({id:'q',d:'2026-12-20',text:'Kept after the update',tags:['CL']});s.kids.push(k);s.cur=k.id;s.repeat=30;__sbs.sync();return 1})()"""); time.sleep(2)
-        r = adb('install', '-r', REL, t=180); launch(); time.sleep(4); shot('13-final'); x = ui(); check('version 2 installs over version 1 and keeps everything', 'Success' in r and 'Amara' in x and ('Your one next step' in x or 'Still open' in x or 'today done' in x), (r[-60:], x[:200])); tap('Nursery'); time.sleep(2); tap('Moments'); time.sleep(2); shot('14-kept'); check('old moments are still there', 'Kept after the update' in ui())
+        r = adb('install', '-r', REL, t=180); launch(); time.sleep(4); shot('13-final'); x = ui();
+        for _ in range(6):
+            if 'Amara' in x: break
+            time.sleep(3); x = ui()
+        check('version 2 installs over version 1 and keeps everything', 'Success' in r and 'Amara' in x and ('Your one next step' in x or 'Still open' in x or 'today done' in x), (r[-60:], x[:200])); tap('Nursery'); time.sleep(2); tap('Moments'); time.sleep(2); shot('14-kept'); check('old moments are still there', 'Kept after the update' in ui())
         d = sh(f'dumpsys package {P} | grep -E "flags=|versionName"'); check('the final file has no test access', 'DEBUGGABLE' not in d and '2.0' in d, d[:200])
 open(f'{OUT}/results.txt', 'w').write('\n'.join(f"{'PASS' if o else 'FAIL'}  {n}  {'' if o else i}" for n, o, i in results)); sys.exit(0 if all(o for _, o, _ in results) else 1)
