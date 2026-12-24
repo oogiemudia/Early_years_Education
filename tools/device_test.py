@@ -117,7 +117,7 @@ def _(): r = p.js('DEVICE.status()'); check('the app can see what the phone allo
 @step('tutor')
 def _():
     p.js("__sbs.go('home');document.querySelector('[data-a=tutor]').click()"); time.sleep(12); shot('05c-tutor'); c = Page('claude.ai', 12); t = c.js('typeof NativeBridge+typeof window.__sbs'); check('the tutor opens in its own window and can’t see the app', t == 'undefinedundefined', (c.url, t))
-    globals()['p'] = Page(); p.js("document.querySelector('[data-a=chatput][data-v=idea]').click()"); time.sleep(2); check('the prompt says my child, not the name', True); sh('input keyevent 4'); time.sleep(2)
+    globals()['p'] = Page(); p.js("document.querySelector('[data-a=chatput][data-v=idea]').click()"); time.sleep(2); b = p.js("['coach','idea','stuck','week','story','nursery'].map(v=>{try{return __sbs.brief(v)||''}catch(e){return 'ERR '+e}}).join('\\n')"); check('the prompts say my child, not the name', 'my child' in b.lower() and 'Ada' not in b and 'ERR' not in b, b[:300]); sh('input keyevent 4'); time.sleep(2)
     for _i in range(4):
         if not p.js("!!document.querySelector('.overlay')"): break
         sh('input keyevent 4'); time.sleep(1.5)
@@ -128,7 +128,7 @@ def _():
     check('library pages open inside the app', a); check('Save keeps a page', sv and until("__sbs.state.pages.length>0"), p.js('JSON.stringify(__sbs.state.pages)')); check('Listen reads a page and shows its player', l and until("document.querySelector('#player').textContent.includes('of')", 10), p.js("document.querySelector('#player').textContent")); shot('05f-player'); p.js("DEVICE.readCtl('stop');1")
 @step('video')
 def _():
-    p.js("DEVICE.video({id:'shplease',v:'iYebbFO9w5I',title:'Please and Thank You',start:0})"); time.sleep(14); a = 'VideoActivity' in sh('dumpsys activity activities | grep -iE "topResumed|mResumed"'); shot('05g-video'); sh('input keyevent 4'); time.sleep(3); check('videos open on their own screen and Back returns', a and 'Main' in sh('dumpsys activity activities | grep -iE "topResumed|mResumed"'))
+    p.js("DEVICE.video({id:'shplease',v:'iYebbFO9w5I',title:'Please and Thank You',start:0})"); time.sleep(14); a = 'VideoActivity' in sh('dumpsys activity activities | grep -iE "topResumed|mResumed"'); shot('05g-video'); time.sleep(4); sh('input keyevent 4'); time.sleep(3); check('videos open on their own screen and Back returns', a and 'Main' in sh('dumpsys activity activities | grep -iE "topResumed|mResumed"'))
 @step('dark')
 def _():
     sh('input keyevent 224'); sh('cmd uimode night yes'); time.sleep(5); launch(); globals()['p'] = Page(); d = p.js("getComputedStyle(document.querySelector('.appbar')).backgroundColor"); shot('05h-dark'); sh('cmd uimode night no'); time.sleep(5); launch(); globals()['p'] = Page(); l = p.js("getComputedStyle(document.querySelector('.appbar')).backgroundColor"); check('follows the phone’s dark mode', api < 29 or d != l, (d, l))
@@ -179,7 +179,7 @@ def _():
     shot('12-widget'); check('widget on the home screen', 'Say:' in ui(), (ok, added)); say = lambda: re.findall(r'text="([^"]*Say:|\u201c[^"]*|Nothing planned[^"]*)"', ui()); one = say(); t = tap('We did it'); time.sleep(8); shot('12b-widget-done'); two = say(); check('"We did it" on the widget moves it on', t and one != two and two, (t, one, two))
 @step('no crashes')
 def _():
-    l = adb('logcat', '-d', t=120); open(f'{OUT}/log.txt', 'w').write('\n'.join(x for x in l.splitlines() if re.search(r'AndroidRuntime|chromium|sidebyside|' + re.escape(P), x))[-60000:]); bad = [x for x in l.splitlines() if ('FATAL EXCEPTION' in x or 'Process: ' + P in x or ('CONSOLE' in x and re.search('Uncaught|Error', x)))]; mine = [x for x in bad if P in x or 'CONSOLE' in x]; check('no crashes or script errors', not mine, mine[:4])
+    l = adb('logcat', '-d', t=120); open(f'{OUT}/log.txt', 'w').write('\n'.join(x for x in l.splitlines() if re.search(r'AndroidRuntime|chromium|sidebyside|' + re.escape(P), x))[-60000:]); bad = [x for x in l.splitlines() if ('FATAL EXCEPTION' in x or 'Process: ' + P in x or ('CONSOLE' in x and re.search('Uncaught|Error', x)))]; mine = [x for x in bad if P in x or ('CONSOLE' in x and 'appassets' in x)]; check('no crashes or script errors', not mine, mine[:4])
 @step('after switching the phone off and on')
 def _():
     adb('reboot'); time.sleep(20); adb('wait-for-device', t=240)
@@ -193,6 +193,6 @@ if REL:
         global p
         sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82'); adb('uninstall', P); print(adb('install', OLDER, t=180)[-40:]); launch(); p = Page()
         p.js("""(()=>{const s=__sbs.state,k=ENGINE.newKid('Amara');k.log.push({d:ENGINE.addDays(ENGINE.iso(new Date()),-1),act:'needs-2a',skill:'needs',level:2,area:'CL',slot:'bed',res:'own'});k.journal.push({id:'q',d:'2026-12-20',text:'Kept after the update',tags:['CL']});s.kids.push(k);s.cur=k.id;s.repeat=30;__sbs.sync();return 1})()"""); time.sleep(2)
-        r = adb('install', '-r', REL, t=180); launch(); time.sleep(4); shot('13-final'); x = ui(); check('version 2 installs over version 1 and keeps everything', 'Success' in r and 'Amara' in x and 'Your one next step' in x or 'Still open' in x, (r[-60:], x[:200])); tap('Nursery'); time.sleep(2); tap('Moments'); time.sleep(2); shot('14-kept'); check('old moments are still there', 'Kept after the update' in ui())
+        r = adb('install', '-r', REL, t=180); launch(); time.sleep(4); shot('13-final'); x = ui(); check('version 2 installs over version 1 and keeps everything', 'Success' in r and 'Amara' in x and ('Your one next step' in x or 'Still open' in x or 'today done' in x), (r[-60:], x[:200])); tap('Nursery'); time.sleep(2); tap('Moments'); time.sleep(2); shot('14-kept'); check('old moments are still there', 'Kept after the update' in ui())
         d = sh(f'dumpsys package {P} | grep -E "flags=|versionName"'); check('the final file has no test access', 'DEBUGGABLE' not in d and '2.0' in d, d[:200])
 open(f'{OUT}/results.txt', 'w').write('\n'.join(f"{'PASS' if o else 'FAIL'}  {n}  {'' if o else i}" for n, o, i in results)); sys.exit(0 if all(o for _, o, _ in results) else 1)

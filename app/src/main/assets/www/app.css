@@ -161,6 +161,7 @@ body.listening .fab{bottom:calc(178px + var(--bot))}
 .dys .app,.dys .app *{font-family:"Lexend","Side Reader",system-ui,sans-serif!important;letter-spacing:.02em}.dys .inner{line-height:1.65}
 :root:not([data-theme="dark"]) .dys .app{--surface:#FFFDF6;--surface2:#F6F1E3}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dys .app{--surface:#1A1D24;--surface2:#21252E}}
+@media all{:root[data-theme="dark"] .dys .app{--surface:#1A1D24;--surface2:#21252E}}
 @media (max-width:370px){.nav button{font-size:10.5px}.saying{grid-template-columns:1fr 84px}.shot{width:84px;height:84px}.shot img{width:72px;height:72px}.sess{grid-template-columns:44px 1fr}.sess .btn{grid-column:2;justify-self:start}}
 @media (min-width:560px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -82,6 +82,7 @@ public class VideoActivity extends Activity {
 
     private String itemId;
     private String videoId;
+    private boolean fresh;     // that page has only just opened, so Back should leave it rather than return to the player that failed
     private boolean ownPage;   // YouTube's own page is showing, so nothing is known about how far you got
     private boolean ready;
     private boolean ended;
@@ -272,6 +273,7 @@ public class VideoActivity extends Activity {
     private void ownPage(String why) {
         if (ownPage || web == null) return;
         ownPage = true;
+        fresh = true;
         Log.i(TAG, "own page: " + why);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         noteView.setText("The app’s own player could not play this one, so this is YouTube’s page. Close when you have finished.");
@@ -430,6 +432,10 @@ public class VideoActivity extends Activity {
     private class Client extends WebViewClient {
         @Override
         public void onPageFinished(WebView view, String url) {
+            if (ownPage && fresh && url != null && url.contains("/watch")) {
+                fresh = false;
+                view.clearHistory();
+            }
             if (shellAt == 0) shellAt = System.currentTimeMillis();
         }
 
