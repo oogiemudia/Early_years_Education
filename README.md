@@ -3,6 +3,7 @@
 An Android app that gives a parent small things to say and do with a young child: three short activities a week on one skill, and a story prompt each night. It coaches the grown-up. It isn't something to hand to a child. The look and several features come from Cap and Gown, by the same author.
 
 - 132 activities across 12 skills, each with five steps, covering all seven EYFS areas
+- One record behind every tab: tick an activity anywhere and Plan, Progress and the nursery page have it. Nursery targets and what you own both steer the plan
 - One next step on Home, a week plan that re-plans itself, and an energy check-in for tired days
 - Alarms that ring like an alarm clock for daytime activities, reminders that come back until you tap "We did it", and a home-screen widget
 - A two-minute lesson for each skill, short quizzes for the grown-up, and word cards that come back just before they'd be forgotten
@@ -63,6 +64,7 @@ Google is bringing in developer checks for apps installed from outside a store, 
 | `app/src/main/assets/www/js/lessons.js` | Lessons, the library and the research page |
 | `app/src/main/assets/www/js/kit.js` | The learning room: every item, price, shop, skill box and safety rule |
 | `app/src/main/assets/www/js/need.js` | What each of the 132 activities needs from that list, and what to use instead |
+| `app/src/main/assets/www/js/link.js` | What joins the tabs: nursery targets to skills, what you own to the plan, and games, cards and boxes to progress |
 | `app/src/main/assets/www/js/ui.js`, `games.js`, `print.js` | Screens, games and A4 pages |
 | `app/src/main/java/app/sidebyside` | Alarms, reminders, widget, voice, photos, printing, the tutor, reader and video windows, and updates |
 

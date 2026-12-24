@@ -17,11 +17,14 @@
   /* What goes in the summary. Kept separate so the screen can show it before anything is shared. */
   function summary(kid, weeks, today) {
     const from = E.addDays(today, -7 * weeks + 1), log = kid.log.filter(l => l.d >= from && l.res && l.res !== 'no'), notes = kid.journal.filter(j => j.d >= from).sort((a, b) => b.d < a.d ? -1 : 1);
-    const cov = {}; Object.keys(C.AREAS).forEach(a => { cov[a] = 0; }); const add = a => { if (a in cov) cov[a]++; }; log.forEach(l => add(l.area)); notes.forEach(n => (n.tags || []).forEach(add));
+    const cov = {}; Object.keys(C.AREAS).forEach(a => { cov[a] = 0; }); const add = a => { if (a in cov) cov[a]++; }; log.forEach(l => add(l.area)); const did = (kid.did || []).filter(x => x.d >= from && x.d <= today); did.forEach(x => add(x.area)); notes.forEach(n => (n.tags || []).forEach(add));
     const by = {}; log.forEach(l => { const k = l.skill || l.area; (by[k] = by[k] || []).push(l); });
     const skills = C.SK.filter(s => by[s.id]).map(s => { const n = by[s.id].length, own = by[s.id].filter(l => l.res === 'own').length, up = kid.moves.filter(m => m.skill === s.id && m.d >= from && m.to > m.from).length; return { id: s.id, name: s.name, area: C.AREAS[s.area], now: E.fill(s.levels[kid.levels[s.id] - 1].desc, kid), n, own, up }; }).sort((a, b) => (kid.focus.includes(b.id) - kid.focus.includes(a.id)) || b.n - a.n);
     const rec = log.slice(-60).reverse().map(l => ({ d: l.d, what: C.byId[l.act] ? C.byId[l.act].t : 'Activity', how: l.note ? l.note : OUTC[l.res] ? OUTC[l.res][0].toUpperCase() + OUTC[l.res].slice(1) : '' }));
-    return { from, to: today, days: new Set(log.map(l => l.d)).size, total: log.length, cov, skills, notes, rec };
+    const num = t => did.filter(x => x.k === t).reduce((n, x) => n + (t === 'cards' ? 1 : x.n || 1), 0), NM = { game: ['game', 'games'], cards: ['go at the word cards', 'goes at the word cards'], box: ['skill box', 'skill boxes'], talk: ['talk and pause', 'talks and pauses'] };
+    const also = Object.keys(NM).filter(num).map(t => `${num(t)} ${NM[t][num(t) === 1 ? 0 : 1]}`), words = Object.keys(kid.cards || {}).filter(w => WD.W[w] && kid.cards[w].last === 2 && (kid.cards[w].at || '') >= from).map(w => WD.W[w].word);
+    const goals = kid.goals.map(g => { const sk = window.LINK.goalSkills(kid, g); return { g, acts: log.filter(l => sk.includes(l.skill)).length, notes: notes.filter(n => (n.g || []).includes(g)).length }; });
+    return { also, words, goals, from, to: today, days: new Set(log.map(l => l.d)).size, total: log.length, cov, skills, notes, rec };
   }
   function summaryPdf(kid, weeks, today, ask) {
     const s = summary(kid, weeks, today), p = doc(), X = 18; let y = 22;
@@ -29,10 +32,11 @@
     y = T(p, `${nice(s.from)} to ${nice(s.to)}. Written by ${kid.name}’s family for nursery.`, X, y, { s: 11, c: SOFT }) + 4;
     const rule = () => { p.setDrawColor(...LINE); p.setLineWidth(0.3); p.line(X, y - 2, 192, y - 2); y += 4; };
     rule();
-    if (kid.goals.length) { y = T(p, 'What we are working on', X, y, { b: 1, s: 13 }) + 1; kid.goals.slice(0, 4).forEach(g => { p.setFillColor(...INK); p.circle(X + 1.2, y - 1.3, 0.7, 'F'); y = T(p, g, X + 5, y, { s: 10.5, w: 168 }) + 0.8; }); y += 3; rule(); }
+    if (kid.goals.length) { y = T(p, 'What we are working on', X, y, { b: 1, s: 13 }) + 1; s.goals.slice(0, 4).forEach(o => { p.setFillColor(...INK); p.circle(X + 1.2, y - 1.3, 0.7, 'F'); y = T(p, o.g, X + 5, y, { s: 10.5, w: 168 }); const n = [o.acts ? `${o.acts} ${o.acts === 1 ? 'activity' : 'activities'}` : '', o.notes ? `${o.notes} ${o.notes === 1 ? 'moment' : 'moments'}` : ''].filter(Boolean); if (n.length) y = T(p, `At home: ${n.join(' and ')}.`, X + 5, y - 0.4, { s: 9.5, c: SOFT, w: 168 }); y += 0.8; }); y += 3; rule(); }
     y = T(p, 'What we see at home', X, y, { b: 1, s: 13 }) + 1.5;
     if (!s.skills.length) y = T(p, 'No activities recorded in this period yet.', X, y, { c: SOFT }) + 2;
     s.skills.slice(0, 5).forEach(k => { T(p, k.name, X, y, { b: 1, s: 10.5, w: 50 }); const y2 = T(p, `${k.now}. Practised ${k.n} ${k.n === 1 ? 'time' : 'times'}${k.own ? `, ${k.own} without help` : ''}${k.up ? '. Moved up a step' : ''}.`, X + 52, y, { s: 10.5, w: 122 }); y = Math.max(y + 5, y2) + 1.6; });
+    if (s.words.length) y = T(p, `Words said with the photo cards: ${s.words.slice(0, 16).join(', ')}.`, X, y + 1, { s: 10.5 }) + 0.8; if (s.also.length) y = T(p, `Also together: ${s.also.join(', ')}.`, X, y + 0.5, { s: 10.5, c: SOFT }) + 0.8;
     y += 2; rule();
     if (s.notes.length) { y = T(p, 'Moments we noticed', X, y, { b: 1, s: 13 }) + 1.5; for (const n of s.notes) { const tx = `${n.text}${(n.tags || []).length ? ' (' + n.tags.map(a => C.AREAS[a]).filter(Boolean).join(', ') + ')' : ''}`; const h = p.splitTextToSize(tx, 150).length * 4.7; if (y + h > 178) break; T(p, short(n.d), X, y, { s: 10, c: SOFT, w: 20 }); y = T(p, tx, X + 22, y, { s: 10.5, w: 152 }) + 1.6; } y += 2; rule(); }
     y = T(p, 'EYFS areas covered at home', X, y, { b: 1, s: 13 }) + 2; const mx = Math.max(1, ...Object.values(s.cov));
