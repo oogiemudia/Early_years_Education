@@ -180,4 +180,4 @@ textarea{min-height:120px;resize:vertical}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* phones whose web component hasn't been updated since about 2020 can't space things with gap */
-.old .btns>*,.old .chips>*,.old .floor>*{margin:0 8px 8px 0}.old .peg i{margin-right:10px}.old .row .th{float:left;margin-right:14px}.old .row{display:block;overflow:hidden}
+.old .btns>*,.old .chips>*,.old .floor>*{margin:0 8px 8px 0}.old .peg i{margin-right:10px}.old .row .th{float:left;margin-right:14px}.old .row{display:block;overflow:hidden}.old .chev{display:none}
