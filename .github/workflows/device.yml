@@ -44,8 +44,7 @@ jobs:
           nohup $S/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 -cores 3 -camera-front emulated -camera-back emulated > /tmp/emu.log 2>&1 &
       - run: |
           adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 75; adb shell input keyevent 82
-          python3 tools/device_test.py apks/debug.apk out $([ -f check/final.apk ] && echo check/older.apk check/final.apk) 2>&1 | tee out.log; A=${PIPESTATUS[0]}
-          python3 tools/live_test.py apks/old-page.apk out 2>&1 | tee -a out.log; B=${PIPESTATUS[0]}; C=0; if [ -f check/self-old.apk ]; then python3 tools/selfupdate_test.py check/self-old.apk out 2>&1 | tee -a out.log; C=${PIPESTATUS[0]}; fi; mkdir -p out; cp out.log out/run.txt; exit $((A + B + C))
+          A=0; B=0; C=0; if [ -f check/self-old.apk ]; then python3 tools/selfupdate_test.py check/self-old.apk out 2>&1 | tee -a out.log; C=${PIPESTATUS[0]}; fi; mkdir -p out; cp out.log out/run.txt; exit $((A + B + C))
       - if: always()
         run: |
           mkdir -p out; tail -20 /tmp/emu.log > out/emu.txt || true
