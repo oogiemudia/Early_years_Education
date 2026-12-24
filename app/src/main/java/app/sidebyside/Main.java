@@ -16,9 +16,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import android.speech.RecognizerIntent;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -27,6 +27,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -35,29 +37,38 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-public final class Main extends Activity {
+public final class Main extends Activity implements ReadAloud.Listener {
     /** An address Google keeps for apps to serve their own files. Nothing is fetched from it. */
     static final String HOME = "https://appassets.androidplatform.net/";
-    static final int MIC = 11, CAMERA = 12, NOTIF = 13, FACE = 14, R_CAM = 21, R_PICK = 22, R_FILE = 23, R_LISTEN = 24;
+    static final int MIC = 11, CAMERA = 12, NOTIF = 13, FACE = 14, R_CAM = 21, R_PICK = 22, R_FILE = 23, R_ATTACH = 25, CHATMIC = 15;
 
-    WebView web; Bridge bridge; private boolean ready; private final List<String> waiting = new ArrayList<String>();
-    private String photoId, fileId, listenId, notifId; private Runnable afterMic; private PermissionRequest face;
+    WebView web; Bridge bridge; ChatPane chat; int set; private Dictation dictation; private ValueCallback<Uri[]> attach; private boolean ready; private final List<String> waiting = new ArrayList<String>();
+    private String photoId, fileId, micId, notifId; private Runnable afterMic; private PermissionRequest face, chatMic;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (b != null) photoId = null;
-        web = new WebView(this); web.setBackgroundColor(Color.WHITE); web.setOverScrollMode(View.OVER_SCROLL_NEVER); setContentView(web);
+        web = new WebView(this); web.setBackgroundColor(Color.WHITE); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        FrameLayout root = new FrameLayout(this); root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)); setContentView(root);
+        chat = new ChatPane(this, root); // its own window: it has no way to reach the page or anything saved in it
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMediaPlaybackRequiresUserGesture(false); s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setBlockNetworkLoads(true); // the page with the family's notes never uses the network. Its files come from serve()
         web.setWebViewClient(new Client()); web.setWebChromeClient(new Chrome());
         bridge = new Bridge(this); web.addJavascriptInterface(bridge, "NativeBridge");
-        web.loadUrl(HOME + "index.html"); if (b == null) arrive(getIntent());
+        ReadAloud.init(this); ReadAloud.addListener(this); AlarmService.ensureChannels(this);
+        reload(); if (b == null) arrive(getIntent()); update(false);
     }
+    /** Starts the page, from a newer downloaded set when there is one (see LiveUpdate). */
+    void reload() { runOnUiThread(() -> { ready = false; chat.hide(); if (dictation != null) dictation.cancel(); set = LiveUpdate.choose(this); web.loadUrl(HOME + "index.html"); }); }
+    void update(boolean asked) { LiveUpdate.check(this, asked, (state, page) -> { if (asked || "ready".equals(state)) try { reply("update", new JSONObject().put("state", state).put("page", page).put("asked", asked)); } catch (JSONException e) { /* plain types only */ } }); }
 
     private final class Client extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return serve(r.getUrl()); }
@@ -74,12 +85,18 @@ public final class Main extends Activity {
         }
     }
 
+    private static final Map<String, String> HEADERS = new HashMap<>();
+    static {
+        HEADERS.put("Cache-Control", "no-store"); // and a second lock on the same door: the page may only talk to its own files
+        HEADERS.put("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'");
+    }
+
     WebResourceResponse serve(Uri u) {
         String url = u.toString(), path = u.getPath() == null ? "" : u.getPath().substring(Math.min(1, u.getPath().length()));
         try {
             if (!url.startsWith(HOME) || path.contains("..")) return none();
-            InputStream in; if (path.startsWith("user/")) { File f = Store.media(this, path.substring(5)); if (f == null || !f.exists()) return none(); in = new FileInputStream(f); } else in = getAssets().open("www/" + path);
-            return new WebResourceResponse(mime(path), path.matches(".*\\.(html|css|js)") ? "utf-8" : null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), in);
+            InputStream in; if (path.startsWith("user/")) { File f = Store.media(this, path.substring(5)); if (f == null || !f.exists()) return none(); in = new FileInputStream(f); } else in = LiveUpdate.open(this, set, path);
+            return new WebResourceResponse(mime(path), path.matches(".*\\.(html|css|js)") ? "utf-8" : null, 200, "OK", HEADERS, in);
         } catch (IOException e) { return none(); }
     }
     private static WebResourceResponse none() { return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", Collections.<String, String>emptyMap(), new ByteArrayInputStream(new byte[0])); }
@@ -92,37 +109,42 @@ public final class Main extends Activity {
     void js(final String code) { runOnUiThread(new Runnable() { @Override public void run() { if (ready) web.evaluateJavascript(code, null); else waiting.add(code); } }); }
     void reply(String id, JSONObject d) { if (id != null) js("fromDevice(" + JSONObject.quote(id) + "," + safe(d.toString()) + ")"); }
     void reply(String id, String key, Object v) { try { reply(id, new JSONObject().put(key, v)); } catch (JSONException e) { /* plain types only */ } }
+    void reply(String id, String a, Object x, String b, Object y) { try { reply(id, new JSONObject().put(a, x).put(b, y)); } catch (JSONException e) { /* plain types only */ } }
     static String safe(String j) { return j.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"); }
 
     private void arrive(Intent i) {
-        if (i == null) return; String id = i.getStringExtra("id"), text = i.getStringExtra(Intent.EXTRA_TEXT);
+        if (i == null) return; if (i.getBooleanExtra("stopAlarm", false)) { i.removeExtra("stopAlarm"); try { startService(new Intent(this, AlarmService.class).setAction(AlarmService.STOP)); } catch (Exception e) { /* it has stopped already */ } }
+        String id = i.getStringExtra("id"), text = i.getStringExtra(Intent.EXTRA_TEXT);
         if ("app.sidebyside.OPEN".equals(i.getAction()) && id != null) { if (id.startsWith("plan|")) Alarms.cancel(this, id); reply("open", "id", id); }
         else if (Intent.ACTION_SEND.equals(i.getAction()) && text != null) reply("shared", "text", text.length() > 300 ? text.substring(0, 300) : text);
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); arrive(i); }
-    @Override protected void onResume() { super.onResume(); if (ready) reply("resume", new JSONObject()); }
-    @Override protected void onPause() { super.onPause(); bridge.hush(); }
-    @Override protected void onDestroy() { bridge.close(); web.destroy(); super.onDestroy(); }
-    @Override public void onBackPressed() {
+    @Override protected void onResume() { super.onResume(); chat.resume(); if (ready) reply("resume", new JSONObject()); update(false); }
+    @Override protected void onPause() { if (dictation != null) dictation.cancel(); chat.pause(); super.onPause(); bridge.hush(); }
+    @Override protected void onDestroy() { ReadAloud.removeListener(this); if (dictation != null) dictation.cancel(); bridge.close(); chat.destroy(); web.destroy(); super.onDestroy(); }
+    @Override public void onListenState(String json) { try { reply("listen", new JSONObject(json)); } catch (JSONException e) { /* always ours */ } }
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+        if (chat.back()) return;
         web.evaluateJavascript("!!(window.goBack&&goBack())", new ValueCallback<String>() { @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); } });
     }
 
     void bars(int color, boolean light) {
         Window w = getWindow(); w.setStatusBarColor(color);
         View d = w.getDecorView(); int f = d.getSystemUiVisibility(); f = light ? f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        if (Build.VERSION.SDK_INT >= 26) { w.setNavigationBarColor(Color.WHITE); f |= 0x10; }
+        if (Build.VERSION.SDK_INT >= 26) { w.setNavigationBarColor(color); f = light ? f | 0x10 : f & ~0x10; }
         d.setSystemUiVisibility(f);
     }
 
     /* ---- permissions, asked for only at the moment they're needed ---- */
     boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
-    void withMic(String id, Runnable go) { if (has(Manifest.permission.RECORD_AUDIO)) go.run(); else { listenId = id; afterMic = go; requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, MIC); } }
+    void withMic(String id, Runnable go) { if (has(Manifest.permission.RECORD_AUDIO)) go.run(); else { micId = id; afterMic = go; requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, MIC); } }
     void askNotif(String id) { if (Build.VERSION.SDK_INT < 33) { reply(id, "ok", true); return; } notifId = id; requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, NOTIF); }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
         boolean ok = g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED;
-        if (code == MIC) { Runnable r = afterMic; afterMic = null; if (ok && r != null) r.run(); else reply(listenId, "error", "The microphone is off for this app. You can turn it on in your phone\u2019s settings."); }
+        if (code == MIC) { Runnable r = afterMic; afterMic = null; if (ok && r != null) r.run(); else if (micId == null) reply("dictate", "kind", "end", "text", "denied"); else reply(micId, "error", "The microphone is off for this app. You can turn it on in your phone\u2019s settings."); }
         if (code == NOTIF) { reply(notifId, "ok", ok); notifId = null; }
         if (code == CAMERA) { if (ok) camera(); else { reply(photoId, "error", "The camera is off for this app. You can turn it on in your phone\u2019s settings."); photoId = null; } }
+        if (code == CHATMIC && chatMic != null) { if (ok) chatMic.grant(new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else chatMic.deny(); chatMic = null; }
         if (code == FACE && face != null) { if (ok) face.grant(face.getResources()); else face.deny(); face = null; }
     }
 
@@ -138,16 +160,37 @@ public final class Main extends Activity {
         start(i, R_CAM, photoId, "No camera app was found on this phone.");
     }
     void openFile(String id) { fileId = id; start(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), R_FILE, id, "No file app was found on this phone."); }
-    void listen(String id) {
-        listenId = id;
-        start(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-GB").putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true).putExtra(RecognizerIntent.EXTRA_PROMPT, "What did you notice?"),
-            R_LISTEN, id, "This phone has no voice typing. Try the microphone on your keyboard.");
+    /* ---- Speak: what you say becomes words in the box you're writing in ---- */
+    void dictate(boolean on) {
+        runOnUiThread(() -> {
+            if (!on) { if (dictation != null) dictation.stop(); return; }
+            withMic(null, () -> { ReadAloud.pause(); if (dictation == null) dictation = new Dictation(this, (kind, text) -> { if ("end".equals(kind)) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); reply("dictate", "kind", kind, "text", text); }); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); dictation.start(); });
+        });
     }
+
+    /* ---- things the tutor's window needs ---- */
+    void toastNative(String t) { runOnUiThread(() -> Toast.makeText(this, t, Toast.LENGTH_LONG).show()); }
+    void openOutside(Uri u) { runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { toastNative("No app on this phone can open that link."); } }); }
+    boolean chooseFiles(ValueCallback<Uri[]> cb, boolean many, String title) {
+        if (attach != null) attach.onReceiveValue(null); attach = cb;
+        try { startActivityForResult(Intent.createChooser(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many), title), R_ATTACH); return true; } catch (Exception e) { attach = null; return false; }
+    }
+    void handleMediaRequest(PermissionRequest r) {
+        boolean sound = false; for (String x : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) sound = true;
+        if (!sound || r.getOrigin() == null || !ChatPane.allowedHost(r.getOrigin().getHost())) { r.deny(); return; }
+        if (has(Manifest.permission.RECORD_AUDIO)) r.grant(new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else { if (chatMic != null) chatMic.deny(); chatMic = r; requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, CHATMIC); }
+    }
+    void openReader(String url, String title, boolean listen) { runOnUiThread(() -> startActivity(new Intent(this, ReaderActivity.class).putExtra(ReaderActivity.EXTRA_URL, url).putExtra(ReaderActivity.EXTRA_TITLE, title).putExtra(ReaderActivity.EXTRA_LISTEN, listen))); }
+    void openVideo(String id, String v, String title, int from) { runOnUiThread(() -> startActivity(new Intent(this, VideoActivity.class).putExtra(VideoActivity.EXTRA_ID, id).putExtra(VideoActivity.EXTRA_VIDEO, v).putExtra(VideoActivity.EXTRA_TITLE, title).putExtra(VideoActivity.EXTRA_START, from))); }
+
     private void start(Intent i, int code, String id, String missing) { try { startActivityForResult(i, code); } catch (ActivityNotFoundException e) { reply(id, "error", missing); } catch (SecurityException e) { reply(id, "error", missing); } }
 
     @Override protected void onActivityResult(int code, int result, final Intent d) {
         super.onActivityResult(code, result, d); final boolean ok = result == RESULT_OK;
-        if (code == R_LISTEN) { ArrayList<String> t = ok && d != null ? d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null; if (t != null && !t.isEmpty()) reply(listenId, "text", t.get(0)); else reply(listenId, new JSONObject()); return; }
+        if (code == R_ATTACH && attach != null) {
+            Uri[] a = null; if (ok && d != null) { android.content.ClipData c = d.getClipData(); if (c != null && c.getItemCount() > 0) { a = new Uri[c.getItemCount()]; for (int k = 0; k < a.length; k++) a[k] = c.getItemAt(k).getUri(); } else if (d.getData() != null) a = new Uri[] {d.getData()}; }
+            attach.onReceiveValue(a); attach = null; return;
+        }
         if (code == R_CAM || code == R_PICK) {
             final String id = photoId; photoId = null; final Uri u = code == R_CAM ? Uri.fromFile(Store.out(this, "camera.jpg")) : ok && d != null ? d.getData() : null;
             if (!ok || u == null) { reply(id, new JSONObject()); return; }

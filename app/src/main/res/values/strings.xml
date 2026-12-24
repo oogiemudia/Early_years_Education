@@ -8,6 +8,7 @@
     <string name="in_an_hour">In an hour</string>
     <string name="nothing_due">Nothing planned. Enjoy each other.</string>
     <color name="ink">#16243f</color>
+    <color name="night">#111A2E</color>
     <color name="sun">#ffc93c</color>
     <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/white</item>
@@ -15,5 +16,10 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:colorPrimary">@color/ink</item>
         <item name="android:colorAccent">@color/ink</item>
+    </style>
+    <style name="Alarm" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
     </style>
 </resources>

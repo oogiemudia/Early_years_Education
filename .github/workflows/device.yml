@@ -2,13 +2,33 @@ name: Phone test
 on: { push: { branches: [device-check] } }
 permissions: { contents: write }
 jobs:
-  phone:
+  links:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/links.py
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          python3 tools/page.py check
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
+          mkdir apks; cp app/build/outputs/apk/debug/*.apk apks/debug.apk; cp app/build/outputs/apk/release/*.apk apks/release-unsigned.apk; ls -la apks
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: apks }
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
     strategy: { fail-fast: false, matrix: { api: [29, 34, 36] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; pip install websocket-client pillow
@@ -19,7 +39,7 @@ jobs:
           nohup $S/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 -cores 3 -camera-front emulated -camera-back emulated > /tmp/emu.log 2>&1 &
       - run: |
           adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 75; adb shell input keyevent 82
-          python3 tools/device_test.py check/debug.apk out check/final.apk
+          python3 tools/device_test.py apks/debug.apk out $([ -f check/final.apk ] && echo check/older.apk check/final.apk)
       - if: always()
         run: |
           mkdir -p out; tail -20 /tmp/emu.log > out/emu.txt || true

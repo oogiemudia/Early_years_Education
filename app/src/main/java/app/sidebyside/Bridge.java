@@ -49,10 +49,9 @@ final class Bridge {
     @JavascriptInterface public String drain() { return Alarms.drain(a); }
     @JavascriptInterface public String version() { try { return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
 
-    @JavascriptInterface public void speak(String t, float rate) { TextToSpeech s = tts; if (s != null && voice) { s.setSpeechRate(rate); s.speak(t, TextToSpeech.QUEUE_FLUSH, null, "say"); } }
+    @JavascriptInterface public void speak(String t, float rate) { ReadAloud.pause(); TextToSpeech s = tts; if (s != null && voice) { s.setSpeechRate(rate); s.speak(t, TextToSpeech.QUEUE_FLUSH, null, "say"); } }
     @JavascriptInterface public void hush() { TextToSpeech s = tts; if (s != null && voice) s.stop(); }
 
-    @JavascriptInterface public void listen(final String id) { a.runOnUiThread(new Runnable() { @Override public void run() { a.listen(id); } }); }
     @JavascriptInterface public void photo(final String id, final String from) { a.runOnUiThread(new Runnable() { @Override public void run() { a.photo(id, from); } }); }
     @JavascriptInterface public void openFile(final String id) { a.runOnUiThread(new Runnable() { @Override public void run() { a.openFile(id); } }); }
 
@@ -129,4 +128,55 @@ final class Bridge {
     @JavascriptInterface public String readFile(String name) { File f = Store.media(a, name); try { return f == null || !f.exists() ? "" : Base64.encodeToString(Store.read(new FileInputStream(f), 20 << 20), Base64.NO_WRAP); } catch (IOException e) { return ""; } }
     @JavascriptInterface public void writeFile(String name, String b64) { File f = Store.media(a, name); if (f != null) try { Store.write(f, Base64.decode(b64, Base64.DEFAULT)); } catch (Exception e) { /* skip a damaged photo */ } }
     @JavascriptInterface public void dropFile(String name) { File f = Store.media(a, name); if (f != null) f.delete(); }
+
+    /* ---- Listen and Speak ---- */
+    @JavascriptInterface public boolean listenStart(String title, String text) { return text != null && text.length() < 600000 && ReadAloud.play(a, title, text); }
+    @JavascriptInterface public void listenCtl(String c, double n) {
+        if ("pause".equals(c)) ReadAloud.pause(); else if ("toggle".equals(c)) ReadAloud.toggle(); else if ("back".equals(c)) ReadAloud.skip(-1); else if ("next".equals(c)) ReadAloud.skip(1); else if ("rate".equals(c)) ReadAloud.setRate(n); else if ("stop".equals(c)) ReadAloud.stop();
+    }
+    @JavascriptInterface public boolean dictateAvailable() { return Dictation.available(a); }
+    @JavascriptInterface public void dictate(boolean on) { a.dictate(on); }
+
+    /* ---- the tutor, the reader and videos, each in its own window ---- */
+    @JavascriptInterface public void chatShow(int top, int width) { a.runOnUiThread(() -> a.chat.show(top, 0, width, ChatPane.NEW_CHAT)); }
+    @JavascriptInterface public void chatHide() { a.runOnUiThread(() -> a.chat.hide()); }
+    @JavascriptInterface public void chatInsert(String t) { if (t != null && t.length() < 20000) a.runOnUiThread(() -> a.chat.insert(t)); }
+    @JavascriptInterface public String chatCtl(String c) {
+        if ("paste".equals(c)) { String l = a.chat.readCopiedLink(); if (!l.startsWith("https://")) return l; a.runOnUiThread(() -> a.chat.load(l)); return "ok"; }
+        a.runOnUiThread(() -> { if ("new".equals(c)) a.chat.go(ChatPane.NEW_CHAT); else if ("reload".equals(c)) a.chat.reload(); else if ("signout".equals(c)) a.chat.signOut(); else if ("browser".equals(c)) { String u = a.chat.currentUrl(); a.openOutside(android.net.Uri.parse(u != null && u.startsWith("https://") ? u : ChatPane.NEW_CHAT)); } });
+        return "ok";
+    }
+    @JavascriptInterface public boolean copyText(String t) { return t != null && t.length() < 200000 && ChatPane.copy(a, t); }
+    @JavascriptInterface public boolean openReader(String url, String title, boolean listen) { if (!ReaderActivity.canOpen(url)) return false; a.openReader(url, title, listen); return true; }
+    @JavascriptInterface public void openOutside(String url) { if (ReaderActivity.canOpen(url)) a.openOutside(android.net.Uri.parse(url)); }
+    @JavascriptInterface public boolean videoPlay(String json) {
+        try { JSONObject o = new JSONObject(json); String v = o.optString("v"), id = o.optString("id"); if (id.isEmpty() || id.length() > 40 || !VideoActivity.isVideoId(v)) return false; a.openVideo(id, v, o.optString("title"), Math.max(0, Math.min(86400, o.optInt("start")))); return true; } catch (Exception e) { return false; }
+    }
+    @JavascriptInterface public String videoTake() { return VideoActivity.take(a); }
+    @JavascriptInterface public String takeSavedLinks() { return ReaderActivity.takeSaved(a); }
+
+    /* ---- alarms: what the phone allows, and how to fix it ---- */
+    @JavascriptInterface public void testAlarm() { Alarms.test(a); }
+    @JavascriptInterface public String status() {
+        try {
+            NotificationManager n = Alarms.nm(a); android.os.PowerManager p = (android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE); android.media.AudioManager s = (android.media.AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
+            return new JSONObject().put("notifications", n.areNotificationsEnabled()).put("fullScreen", Build.VERSION.SDK_INT < 34 || n.canUseFullScreenIntent()).put("exact", Alarms.canExact(a)).put("battery", p.isIgnoringBatteryOptimizations(a.getPackageName())).put("alarmVolume", s.getStreamVolume(android.media.AudioManager.STREAM_ALARM)).toString();
+        } catch (JSONException e) { return "null"; }
+    }
+    @JavascriptInterface public void fix(final String w) {
+        a.runOnUiThread(() -> {
+            android.net.Uri me = android.net.Uri.parse("package:" + a.getPackageName()); Intent i = null;
+            if ("notifications".equals(w)) { if (Build.VERSION.SDK_INT >= 33 && !notifOk() && a.shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS")) { a.askNotif("x"); return; } i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, a.getPackageName()); }
+            else if ("fullscreen".equals(w) && Build.VERSION.SDK_INT >= 34) i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, me);
+            else if ("exact".equals(w) && Build.VERSION.SDK_INT >= 31) i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, me);
+            else if ("battery".equals(w)) i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, me);
+            else if ("sound".equals(w)) i = new Intent(android.provider.Settings.ACTION_SOUND_SETTINGS);
+            try { a.startActivity(i == null ? new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me) : i); } catch (Exception e) { try { a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me)); } catch (Exception x) { /* nothing more to try */ } }
+        });
+    }
+
+    /* ---- updates (see LiveUpdate) ---- */
+    @JavascriptInterface public String liveStatus() { return LiveUpdate.status(a, a.set); }
+    @JavascriptInterface public void pageReady(int n) { LiveUpdate.confirm(a, n); }
+    @JavascriptInterface public void liveCtl(String c) { if ("auto".equals(c)) LiveUpdate.toggleAuto(a); else if ("check".equals(c)) a.update(true); else if ("apply".equals(c)) a.reload(); else if ("revert".equals(c)) { LiveUpdate.revert(a); a.reload(); } }
 }

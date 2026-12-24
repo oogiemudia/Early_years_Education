@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Side by Side</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app"></div>
+<div id="app" class="app"></div>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="js/page.js"></script>
 <script src="js/content.js"></script>
 <script src="js/words.js"></script>
+<script src="js/lessons.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/device.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>

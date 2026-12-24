@@ -44,7 +44,7 @@
     return out(p);
   }
 
-  const png = id => new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, 460 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = i.naturalWidth * s; c.height = i.naturalHeight * s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); res({ d: c.toDataURL('image/jpeg', 0.88), w: c.width, h: c.height }); }; i.onerror = () => res(null); i.src = `photos/${id}.webp`; });
+  const png = (id, url) => new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, 460 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = i.naturalWidth * s; c.height = i.naturalHeight * s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); res({ d: c.toDataURL('image/jpeg', 0.88), w: c.width, h: c.height }); }; i.onerror = () => res(null); i.src = url || `photos/${id}.webp`; });
   const place = (p, im, x, y, w, h) => { if (!im) return; const s = Math.min(w / im.w, h / im.h); p.addImage(im.d, 'JPEG', x + (w - im.w * s) / 2, y + (h - im.h * s) / 2, im.w * s, im.h * s); };
   /* Two story pages to each A4 sheet. Cut along the line and staple down the side. */
   async function storyPdf(st) {
@@ -67,5 +67,15 @@
       for (let k = 0; k < rep; k++) glyphs.forEach((g, i) => { const ox = 18 + (k * n + i) * 100 * sc; (WD.TRACE[g] || []).forEach(d => { const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); const L = path.getTotalLength(); p.setDrawColor(...(r === 0 ? [70, 86, 116] : [168, 180, 200])); p.setLineWidth(r === 0 ? 1.1 : 0.9); p.setLineCap('round'); const st = r === 0 ? 1.5 : 3.4; for (let t = 0; t < Math.max(L, .1); t += st) { const a = path.getPointAtLength(t), b = path.getPointAtLength(Math.min(L, t + (r === 0 ? st : 1.2))); p.line(ox + a.x * sc, y0 + a.y * sc, ox + b.x * sc + 0.01, y0 + b.y * sc); } const a = path.getPointAtLength(0); p.setFillColor(192, 38, 45); if (r < 3) p.circle(ox + a.x * sc, y0 + a.y * sc, 1.3, 'F'); }); }); }
     return out(p);
   }
-  window.PRINT = { summary, summaryPdf, storyPdf, tracePdf };
+  /* Word cards to cut out: six to a page, with your own word and photo where you've added them */
+  async function cardsPdf(ids, kid) {
+    const p = doc(), w = 87, h = 88;
+    for (let i = 0; i < ids.length; i++) {
+      if (i && i % 6 === 0) p.addPage(); const n = i % 6, x = 18 + (n % 2) * w, y = 14 + Math.floor(n / 2) * h, k = ids[i], o = kid.words[k] || {};
+      p.setDrawColor(...LINE); p.setLineDashPattern([2, 2], 0); p.rect(x, y, w, h); p.setLineDashPattern([], 0);
+      place(p, await png(k, o.photo ? window.DEVICE.file(o.photo) : ''), x + 8, y + 6, w - 16, 52); T(p, WD.W[k].word, x + w / 2, y + 70, { b: 1, s: 24, a: 'center', w: w - 6 }); if (o.home) T(p, o.home, x + w / 2, y + 80, { s: 14, a: 'center', c: SOFT, w: w - 6 });
+    }
+    return out(p);
+  }
+  window.PRINT = { cardsPdf, summary, summaryPdf, storyPdf, tracePdf };
 })();

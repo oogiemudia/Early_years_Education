@@ -20,12 +20,12 @@ import org.json.JSONObject;
 
 /** Reminders that come back until "We did it" is tapped, or quiet time starts. */
 public final class Alarms extends BroadcastReceiver {
-    static final String DONE = "app.sidebyside.DONE", LATER = "app.sidebyside.LATER", RING = "app.sidebyside.RING";
+    static final String DONE = "app.sidebyside.DONE", LATER = "app.sidebyside.LATER", RING = "app.sidebyside.RING", TEST = "app.sidebyside.TEST";
     static final int IMMUTABLE = 1 << 26, HOUR = 3600000;
 
     @Override public void onReceive(Context c, Intent i) {
         String a = i.getAction() == null ? "" : i.getAction(), id = i.getStringExtra("id");
-        if (DONE.equals(a)) done(c, id); else if (LATER.equals(a)) later(c, id); else ring(c);
+        if (DONE.equals(a)) done(c, id); else if (LATER.equals(a)) later(c, id); else if (TEST.equals(a)) loud(c, AlarmService.sample()); else ring(c);
     }
 
     static synchronized JSONArray list(Context c) { try { return new JSONArray(Store.prefs(c).getString("list", "[]")); } catch (JSONException e) { return new JSONArray(); } }
@@ -42,6 +42,7 @@ public final class Alarms extends BroadcastReceiver {
                 boolean same = o != null && o.optLong("at") == at;
                 r.put("next", same ? o.optLong("next", at) : at > now ? at : now + Math.max(repeat, 20) * 60000L);
                 r.put("rung", same && o.optBoolean("rung"));
+                if (same && o.optBoolean("loud")) r.put("loud", true).put("auto", o.optInt("auto"));
             }
             for (String gone : was.keySet()) cancel(c, gone);
             Store.prefs(c).edit().putInt("repeat", repeat).putString("quiet", quiet).commit(); put(c, in);
@@ -66,12 +67,38 @@ public final class Alarms extends BroadcastReceiver {
             if (now >= midnight(at)) { cancel(c, r.optString("id")); continue; }
             if (next > 0 && next <= now + 1000) {
                 // a phone that was switched off shouldn't catch up in the middle of the night
-                if (now <= Math.max(quietOn(c, at), at + 5 * 60000L)) show(c, r);
+                boolean loud = r.optBoolean("ring") && !r.optString("say").isEmpty() && (!r.optBoolean("rung") || r.optBoolean("loud"));
+                r.remove("loud");
+                if (now <= Math.max(quietOn(c, at), at + 5 * 60000L) && !(loud && loud(c, r))) show(c, r);
                 try { r.put("rung", true); r.put("next", after(now, repeat, quietOn(c, at))); } catch (JSONException e) { /* not possible with these types */ }
             }
             keep.put(r);
         }
         put(c, keep); arm(c); Widget.refresh(c);
+    }
+
+    /** Rings like an alarm clock. False when Android won't let it, so an ordinary reminder shows instead. */
+    private static boolean loud(Context c, JSONObject r) {
+        try { c.startForegroundService(new Intent(c, AlarmService.class).setAction(AlarmService.RING).putExtra("alarm", r.toString())); return true; } catch (Exception e) { return false; }
+    }
+    /** Ring again in a few minutes. After three times with nobody answering it goes back to quiet reminders. */
+    static synchronized void snooze(Context c, String id, int minutes, boolean byItself) {
+        JSONArray l = list(c); long now = System.currentTimeMillis();
+        for (int k = 0; k < l.length(); k++) { JSONObject r = l.optJSONObject(k); if (r == null || !r.optString("id").equals(id)) continue; try { int n = byItself ? r.optInt("auto") + 1 : 0; r.put("auto", n); if (n <= 3) r.put("loud", true).put("next", now + minutes * 60000L); } catch (JSONException e) { /* fine */ } }
+        put(c, l); arm(c);
+    }
+    static void test(Context c) {
+        PendingIntent p = PendingIntent.getBroadcast(c, 9, new Intent(c, Alarms.class).setAction(TEST).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
+        set(c, System.currentTimeMillis() + 10000, p, true);
+    }
+    static boolean canExact(Context c) { return Build.VERSION.SDK_INT < 31 || ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms(); }
+    /** An alarm-clock alarm also shows the little clock in the status bar and wakes a sleeping phone on time. */
+    private static void set(Context c, long t, PendingIntent p, boolean clock) {
+        AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        try {
+            if (clock && canExact(c)) m.setAlarmClock(new AlarmManager.AlarmClockInfo(t, PendingIntent.getActivity(c, 5, new Intent(c, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE)), p);
+            else m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p);
+        } catch (SecurityException e) { m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); }
     }
 
     static synchronized void done(Context c, String id) {
@@ -88,12 +115,12 @@ public final class Alarms extends BroadcastReceiver {
     static synchronized String drain(Context c) { String s = Store.prefs(c).getString("done", "[]"); Store.prefs(c).edit().putString("done", "[]").commit(); return s; }
 
     static void arm(Context c) {
-        long now = System.currentTimeMillis(), t = midnight(now); JSONArray l = list(c);
-        for (int k = 0; k < l.length(); k++) { JSONObject r = l.optJSONObject(k); long n = r == null ? 0 : r.optLong("next"); if (n > 0) t = Math.min(t, Math.max(n, now + 1000)); }
+        long now = System.currentTimeMillis(), t = midnight(now); JSONArray l = list(c); boolean clock = false;
+        for (int k = 0; k < l.length(); k++) { JSONObject r = l.optJSONObject(k); long n = r == null ? 0 : r.optLong("next"); if (n > 0 && Math.max(n, now + 1000) < t) { t = Math.max(n, now + 1000); clock = r.optBoolean("ring") && (!r.optBoolean("rung") || r.optBoolean("loud")); } }
         AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         PendingIntent p = PendingIntent.getBroadcast(c, 1, new Intent(c, Alarms.class).setAction(RING).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT | IMMUTABLE);
         if (l.length() == 0) { m.cancel(p); return; }
-        try { m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); } catch (SecurityException e) { m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p); }
+        set(c, t, p, clock);
     }
 
     static NotificationManager nm(Context c) { return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); }
