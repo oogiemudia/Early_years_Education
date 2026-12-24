@@ -1,7 +1,7 @@
 /* Planning, adapting and tagging. No screen code in here, so it can be tested on its own. */
 (function (root) {
   'use strict';
-  const C = root.CONTENT, WD = root.WORDS;
+  const C = root.CONTENT, WD = root.WORDS, LK = root.LINK; // LINK: what nursery wants, what you own, what you did together
   const DAY = 864e5;
   const pad = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -29,7 +29,7 @@
   ];
   const newKid = (name) => ({
     id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name, pron: 'she', born: '', peg: 'duck', homeLang: '', style: 0, focus: ['needs', 'peers'], levels: Object.fromEntries(C.SK.map(s => [s.id, 1])),
-    log: [], checks: [], journal: [], plan: {}, theme: { id: 'any', text: '', from: '' }, goals: [], words: {}, played: {}, moves: [], cards: {}, meetings: [], dates: [], review: {}, adapt: [], moved: {}
+    log: [], checks: [], journal: [], plan: {}, theme: { id: 'any', text: '', from: '' }, goals: [], words: {}, played: {}, moves: [], cards: {}, meetings: [], dates: [], review: {}, adapt: [], moved: {}, did: [], goalSk: {}
   });
   const newState = () => ({ v: 1, kids: [], cur: '', pace: 'light', slots: SLOTS.map(s => ({ ...s })), repeat: 20, quiet: '20:30', remind: true, playMins: 10, lead: 10, seen: {}, ring: 'day', energy: {}, look: { theme: 'auto', dys: false }, lib: {}, saved: [], fmt: {}, lessons: {}, slips: [], reflect: {}, weekPace: {}, mins: 10, kit: {}, paid: {} });
 
@@ -57,6 +57,7 @@
     const c = Object.fromEntries(Object.keys(C.AREAS).map(a => [a, 0]));
     kid.log.forEach(l => { if (l.res && l.res !== 'no' && between(l.d, today) < days && c[l.area] !== undefined) c[l.area]++; });
     kid.journal.forEach(j => { if (between(j.d, today) < days) (j.tags || []).forEach(a => { if (c[a] !== undefined) c[a]++; }); });
+    (kid.did || []).forEach(x => { if (between(x.d, today) < days && c[x.area] !== undefined) c[x.area]++; });
     return c;
   };
   const doneIn = (kid, date, slot) => kid.log.find(l => l.d === date && l.slot === slot);
@@ -74,16 +75,17 @@
     const r = rng(kid.id + w), past = Object.keys(kid.weeks).filter(k => k < w).sort(), cov = areaCount(kid, date, 28);
     let best = null; C.SK.forEach(s => {
       if (s.id === 'story') return; const i = past.map(k => kid.weeks[k]).lastIndexOf(s.id), ago = i < 0 ? 9 : past.length - i;
-      let sc = r() * 0.8 + Math.min(ago, 9) * 0.5; if (ago === 1) sc -= 5; if (kid.focus.includes(s.id)) sc += ago === 2 ? 1.2 : 2.6; if (cov[s.area] === 0) sc += 0.4;
+      let sc = r() * 0.8 + Math.min(ago, 9) * 0.5; if (ago === 1) sc -= 5; if (kid.focus.includes(s.id)) sc += ago === 2 ? 1.2 : 2.6; if (LK.aimed(kid, s.id)) sc += 1.6; if (cov[s.area] === 0) sc += 0.4;
       if (!best || sc > best[0]) best = [sc, s.id];
     });
     Object.keys(kid.weeks).forEach(k => { if (between(k, date) > 200) delete kid.weeks[k]; });
     return (kid.weeks[w] = best[1]);
   }
   /* The three for the week: do it, do it another way, then a stretch from the next level up */
-  function weekSet(kid, date) {
+  function weekSet(kid, date, state) {
     const id = weekSkill(kid, date), lv = kid.levels[id], sk = C.SK.find(s => s.id === id), l = sk.levels[lv - 1].acts, n = lv < 5 ? sk.levels[lv].acts : null, r = rng(kid.id + weekStart(date) + 's');
-    return [l[0].id, l[1].id, n ? n[r() < 0.5 ? 0 : 1].id : l[0].id];
+    let up = n && n[r() < 0.5 ? 0 : 1]; if (up && state && LK.known(state) && !LK.ready(state, up.id)) up = n.find(a => LK.ready(state, a.id)) || up; // the stretch you already have the things for
+    return [l[0].id, l[1].id, up ? up.id : l[0].id];
   }
   const slotFor = (state, act, not) => { const on = state.slots.filter(s => s.on && s.id !== 'bed').map(s => s.id), order = ['play', 'meal', 'bath', 'out']; return order.find(s => on.includes(s) && act.w.includes(s) && s !== not) || order.find(s => act.w.includes(s) && s !== not) || (act.w.includes('bed') ? 'bed' : act.w[0]); };
   /* Story every night: the level she is at most often, with an easy one and a stretch now and then */
@@ -92,13 +94,13 @@
     if (k === 3) { const o = ['feel', 'speak', 'join', 'sound'].map(i => C.SK.find(s => s.id === i).levels[kid.levels[i] - 1].acts.find(a => a.w.includes('bed'))).filter(Boolean); if (o.length) return o[Math.floor(n / 5) % o.length].id; }
     const l = k === 4 && lv < 5 ? lv + 1 : k === 2 && lv > 1 ? lv - 1 : lv, a = at(l); return a[n % a.length].id;
   }
-  function pick(kid, date, slot, used) {
+  function pick(kid, date, slot, used, state) {
     const r = rng(kid.id + date + slot), cov = areaCount(kid, date, 14), cand = [], last = {};
     kid.log.forEach(l => { if (l.act) last[l.act] = l.d; if (l.skill) last['s:' + l.skill] = l.d; });
     const age = k => last[k] ? Math.max(0, between(last[k], date)) : 30;
     C.SK.forEach(s => { const lv = kid.levels[s.id] || 1; s.levels[lv - 1].acts.forEach(a => {
       if (!a.w.includes(slot) || used.has(a.id) || used.has('s:' + s.id)) return;
-      let sc = 1 + r() * 1.2; if (kid.focus.includes(s.id)) sc += 2; sc += Math.min(age('s:' + s.id), 10) * 0.28; if (age(a.id) < 6) sc -= 3; if (needsHints(kid, s.id)) sc += 0.8; if (cov[a.area] === 0) sc += 0.4; cand.push([sc, a.id]);
+      let sc = 1 + r() * 1.2; if (kid.focus.includes(s.id)) sc += 2; sc += Math.min(age('s:' + s.id), 10) * 0.28; if (age(a.id) < 6) sc -= 3; if (needsHints(kid, s.id)) sc += 0.8; if (LK.aimed(kid, s.id)) sc += 1.2; if (state && LK.known(state) && LK.ready(state, a.id)) sc += 0.7; if (cov[a.area] === 0) sc += 0.4; cand.push([sc, a.id]);
     }); });
     C.EX.forEach(a => { if (!a.w.includes(slot) || used.has(a.id)) return; let sc = 0.6 + r() * 1.2 + (cov[a.area] === 0 ? 3 : 0); if (age(a.id) < 10) sc -= 4; cand.push([sc, a.id]); });
     cand.sort((a, b) => b[0] - a[0]); return cand.length ? cand[0][1] : null;
@@ -113,12 +115,12 @@
       const put = (slot, id) => { if (!id || q[slot]) return; q[slot] = id; used.add(id); const x = C.byId[id]; if (x.skill) used.add('s:' + x.skill); };
       const k3 = DAYS3.indexOf(wd);
       if (had) { /* today was planned ahead: only bring back something missed */ }
-      else if (k3 >= 0 && paceOn(state, d) !== 'story') { const id = weekSet(kid, d)[k3]; const sl = slotFor(state, C.byId[id]); put(sl, id); }
+      else if (k3 >= 0 && paceOn(state, d) !== 'story') { const id = weekSet(kid, d, state)[k3]; const sl = slotFor(state, C.byId[id]); put(sl, id); }
       if (paceOn(state, d) !== 'story' && i === 0 && !Object.keys(q).some(s => s !== 'bed')) {
         for (let b = 1; b <= 2 && !Object.keys(q).some(s => s !== 'bed'); b++) { const y = addDays(d, -b), yp = kid.plan[y]; if (yp) Object.keys(yp).filter(s => s !== 'bed').forEach(s => { if (!doneIn(kid, y, s) && C.byId[yp[s]] && !Object.keys(q).some(z => z !== 'bed')) { put(s, yp[s]); (kid.moved = kid.moved || {})[d + s] = y; note(kid, d, `Brought back “${C.byId[yp[s]].t}”`, `It wasn’t ticked on ${dayN(y)}, so it’s back today. Two missed days at most, then it’s let go.`); } }); if (yp && Object.keys(yp).some(s => s !== 'bed')) break; }
       }
-      if (!had && paceOn(state, d) === 'daily' && !Object.keys(q).length) { const on = state.slots.filter(s => s.on && s.id !== 'bed'); if (on.length) { const s = on[wd % on.length].id; put(s, pick(kid, d, s, used)); } }
-      if (!had && paceOn(state, d) === 'full') state.slots.filter(s => s.on && s.id !== 'bed' && !q[s.id]).forEach(s => put(s.id, pick(kid, d, s.id, used)));
+      if (!had && paceOn(state, d) === 'daily' && !Object.keys(q).length) { const on = state.slots.filter(s => s.on && s.id !== 'bed'); if (on.length) { const s = on[wd % on.length].id; put(s, pick(kid, d, s, used, state)); } }
+      if (!had && paceOn(state, d) === 'full') state.slots.filter(s => s.on && s.id !== 'bed' && !q[s.id]).forEach(s => put(s.id, pick(kid, d, s.id, used, state)));
       if (slots.bed.on) put('bed', bedAct(kid, d));
     }
     return kid.plan;
@@ -138,6 +140,17 @@
     const u = n && n.undo; if (!u || n.undone || u.d < today || !kid.plan[u.d] || kid.plan[u.d][u.slot]) return false;
     if (u.to && kid.plan[u.to] && kid.plan[u.to][u.slot] === u.act) { delete kid.plan[u.to][u.slot]; delete (kid.moved || {})[u.to + u.slot]; } kid.plan[u.d][u.slot] = u.act; n.undone = true; return true;
   }
+  /* An activity opened from anywhere, not just the plan. If it was planned today it ticks that off. If it was coming up this week, that one is done early. */
+  const extraKey = id => 'x:' + id;
+  const loggedToday = (kid, id, today) => kid.log.find(l => l.d === today && l.act === id && l.res);
+  function logAny(kid, id, res, today) {
+    const a = C.byId[id], had = loggedToday(kid, id, today); if (had) { if (res === 'no' && /^x:/.test(had.slot)) kid.log.splice(kid.log.indexOf(had), 1); else had.res = res; return { slot: had.slot }; }
+    const p = kid.plan[today] || {}, sl = Object.keys(p).find(s => p[s] === id); if (!sl && res === 'no') return { slot: '' };
+    let early = ''; if (!sl) for (let i = 1; i < 7 && !early; i++) { const d = addDays(today, i), q = kid.plan[d] || {}, s = Object.keys(q).find(z => z !== 'bed' && q[z] === id); if (s) { delete q[s]; early = d; note(kid, today, `Did “${a.t}” early`, `It was planned for ${dayN(d)}, so that day is free now.`); } }
+    kid.log.push({ d: today, act: id, skill: a.skill, level: a.level, area: a.area, slot: sl || extraKey(id), res }); return { slot: sl || extraKey(id), early };
+  }
+  /* Make one skill next week's skill, and plan it now */
+  function nextWeekSkill(kid, id, today) { const w = addDays(weekStart(today), 7); kid.weeks = kid.weeks || {}; kid.weeks[w] = id; replan(kid, w); note(kid, today, `Next week’s skill: ${C.SK.find(s => s.id === id).name.toLowerCase()}`, 'You chose it.'); return w; }
   /* Story nights in a row. Tonight only counts once it's done, and doesn't break the run before then. */
   function streak(kid, today) { const ok = d => kid.log.some(l => l.d === d && l.slot === 'bed' && l.res && l.res !== 'no'); let n = 0, d = ok(today) ? today : addDays(today, -1); while (ok(d) && n < 999) { n++; d = addDays(d, -1); } return n; }
   /* This week together: what's done out of what was planned. It counts the family, not the child. */
@@ -161,12 +174,12 @@
   }
   const libWhy = (state, kid, x, today) => { const wk = weekSkill(kid, today), nm = id => C.SK.find(s => s.id === id).name.toLowerCase(), f = (state.fmt || {})[x.k]; const a = x.s.includes(wk) ? `It’s about this week’s skill, ${nm(wk)}.` : (() => { const s = x.s.find(i => kid.focus.includes(i)); return s ? `It helps with ${nm(s)}, one of the things you chose.` : `It helps with ${nm(x.s[0])}.`; })(); return a + (f && f.n >= 2 && fmtRate(state, x.k) > 0.6 ? ` ${x.k === 'Read' ? 'Reading' : x.k === 'Watch' ? 'Watching' : 'Listening'} has helped you before.` : ''); };
   /* Skills to try next: the ones you chose that haven't had a turn for two weeks */
-  const tryNext = (kid, today) => C.SK.map(s => { const l = kid.log.filter(x => x.skill === s.id && x.res && x.res !== 'no').slice(-1)[0]; return { s, ago: l ? between(l.d, today) : 99, f: kid.focus.includes(s.id) }; }).filter(x => x.ago >= 14).sort((a, b) => b.f - a.f || b.ago - a.ago).slice(0, 3);
+  const tryNext = (kid, today) => C.SK.map(s => { const l = [...kid.log.filter(x => x.skill === s.id && x.res && x.res !== 'no'), ...(kid.did || []).filter(x => x.skill === s.id)].map(x => x.d).sort().pop(); return { s, ago: l ? between(l, today) : 99, f: kid.focus.includes(s.id) || LK.aimed(kid, s.id) }; }).filter(x => x.ago >= 14).sort((a, b) => b.f - a.f || b.ago - a.ago).slice(0, 3);
   /* Swap for something else that fits the same moment, staying on this week's skill where possible */
   const swap = (state, kid, date, slot) => {
     const cur = kid.plan[date][slot], x = C.byId[cur]; kid.swaps = (kid.swaps || 0) + 1;
     if (x && x.skill) { const o = C.SK.find(s => s.id === x.skill).levels[x.level - 1].acts.find(a => a.id !== cur); if (o && o.w.includes(slot) && !(kid.swapped || {})[date + slot + o.id]) { (kid.swapped = kid.swapped || {})[date + slot + cur] = 1; kid.plan[date][slot] = o.id; return; } }
-    const n = pick(kid, date + '#' + kid.swaps, slot, new Set([cur])); if (n) kid.plan[date][slot] = n;
+    const n = pick(kid, date + '#' + kid.swaps, slot, new Set([cur]), state); if (n) kid.plan[date][slot] = n;
   };
   /* UK guidance (March 2026) for ages 2 to 5: no screens at meals or in the hour before bed. */
   function screenRest(state, now) {
@@ -225,5 +238,5 @@
     return out.sort((a, b) => a.at - b.at);
   }
 
-  root.ENGINE = { iso, parse, addDays, between, rng, shuffle, fill, newKid, newState, ageMonths, levelForAge, band, themeOf, live, needsHints, areaCount, doneIn, ensurePlan, replan, swap, weekSkill, weekSet, screenRest, dueCheck, answerCheck, tagNote, reminders, weekStart, recent, paceOn, note, miss, undo, streak, week, cardsDue, rateCard, libPicks, libWhy, fmtRate, tryNext };
+  root.ENGINE = { iso, parse, addDays, between, rng, shuffle, fill, newKid, newState, ageMonths, levelForAge, band, themeOf, live, needsHints, areaCount, doneIn, ensurePlan, replan, swap, weekSkill, weekSet, screenRest, dueCheck, answerCheck, tagNote, reminders, weekStart, recent, paceOn, note, miss, undo, streak, week, cardsDue, rateCard, libPicks, libWhy, fmtRate, tryNext, logAny, loggedToday, nextWeekSkill };
 })(typeof window !== 'undefined' ? window : global);
