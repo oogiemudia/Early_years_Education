@@ -32,6 +32,7 @@
     canSpeak: () => has('dictateAvailable') ? J.dictateAvailable() : false,
     dictate(on) { if (has('dictate')) J.dictate(!!on); },
     /* The tutor is your own Claude, in its own window. It can't see anything in this app. */
+    night() { return has('night') ? !!J.night() : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); },
     chatHere: () => has('chatShow'), chatShow(top) { if (has('chatShow')) J.chatShow(top, window.innerWidth); }, chatHide() { if (has('chatHide')) J.chatHide(); },
     chatPut(t) { if (has('chatInsert')) J.chatInsert(t); else { D.copy(t); window.__chat = t; } }, chatCtl(c) { if (has('chatCtl')) return J.chatCtl(c); return ''; },
     copy(t) { if (has('copyText')) return J.copyText(t); if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => 0); window.__copied = t; return true; },

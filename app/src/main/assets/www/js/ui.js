@@ -34,7 +34,7 @@
   }
   function drain() {
     let n = 0; D.drain().forEach(q => { const [kidId, d, sl] = q.id.split('|'), k = S.kids.find(x => x.id === kidId); if (!k || E.doneIn(k, d, sl) || !k.plan[d] || !k.plan[d][sl]) return; const a = C.byId[k.plan[d][sl]]; k.log.push({ d, act: a.id, skill: a.skill, level: a.level, area: a.area, slot: sl, res: 'done' }); n++; });
-    D.savedPages().forEach(p => { if (p && /^https:/.test(p.url || p.link || '') && !hasPage(p.url || p.link)) { S.pages.push({ id: 'p' + Date.now().toString(36) + n, k: 'Read', t: String(p.title || 'Saved page').slice(0, 120), u: p.url || p.link, by: 'Saved by you', s: [], m: 5, own: 1 }); n++; } });
+    D.savedPages().forEach(p => { if (p && /^https:/.test(p.url || p.link || '') && !hasPage(p.url || p.link)) { S.pages.push({ id: 'p' + Date.now().toString(36) + n, k: 'Read', t: String(p.title || 'Saved page').replace(/ \| [^|]{2,40}$/, '').slice(0, 120), u: p.url || p.link, by: 'Saved by you', s: [], m: 5, own: 1 }); n++; } });
     const v = D.videoDone(); if (v && v.id) { const st = S.lib[v.id] = S.lib[v.id] || {}; if (v.ended) { delete st.pos; markDone(v.id); n++; } else if (v.page) { S.askHelp = v.id; n++; } else if (v.t > 20) { st.pos = Math.floor(v.t); n++; } if (v.d > 30) { st.len = Math.round(v.d / 60) || 1; n++; } }
     if (n) save(); return n;
   }
@@ -49,8 +49,8 @@
     if (hist.length) { R = hist.pop(); draw(); const s = $('.screen'); if (s) s.scrollTop = keep[R.n] || 0; return true; } if (R.n !== 'home' && S.kids.length) { R = { n: 'home' }; draw(true); return true; } return false;
   }
   window.goBack = back;
-  const isDark = () => S.look.theme === 'dark' || (S.look.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  function look() { const h = document.documentElement; if (S.look.theme === 'auto') h.removeAttribute('data-theme'); else h.dataset.theme = S.look.theme; document.body.classList.toggle('dys', !!S.look.dys); D.bars(isDark() ? '#121A2C' : '#FFFFFF', !isDark()); }
+  const isDark = () => S.look.theme === 'dark' || (S.look.theme === 'auto' && D.night());
+  function look() { const h = document.documentElement; h.dataset.theme = isDark() ? 'dark' : 'light'; document.body.classList.toggle('dys', !!S.look.dys); D.bars(isDark() ? '#121A2C' : '#FFFFFF', !isDark()); }
   const BACK = `<button class="back" data-a="back" aria-label="Back">${ic('back')}</button>`;
   const V = {};
   function draw(top) {

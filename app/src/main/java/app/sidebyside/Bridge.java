@@ -156,6 +156,7 @@ final class Bridge {
     @JavascriptInterface public String takeSavedLinks() { return ReaderActivity.takeSaved(a); }
 
     /* ---- alarms: what the phone allows, and how to fix it ---- */
+    @JavascriptInterface public boolean night() { return (a.getResources().getConfiguration().uiMode & 0x30) == 0x20; }
     @JavascriptInterface public void testAlarm() { Alarms.test(a); }
     @JavascriptInterface public String status() {
         try {
