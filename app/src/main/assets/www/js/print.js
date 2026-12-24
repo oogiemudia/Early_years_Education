@@ -82,7 +82,7 @@
     const p = doc(), X = 18; let y = 22; const room = n => { if (y + n > 282) { p.addPage(); y = 20; } };
     y = T(p, title, X, y, { b: 1, s: 22 }) + 0.5; if (sub) y = T(p, sub, X, y, { s: 10.5, c: SOFT }) + 3;
     groups.forEach(g => { room(22); p.setFillColor(232, 238, 246); p.rect(X, y - 4.8, 174, 7.4, 'F'); T(p, g[0], X + 2, y, { b: 1, s: 11.5 }); y += 8;
-      g[1].forEach(r => { const h = 5 * Math.max(p.splitTextToSize(r[0], 92).length, 1); room(h + 6); if (ticks !== false && !g[2]) { p.setDrawColor(...SOFT); p.setLineWidth(0.35); p.rect(X + 1, y - 3.4, 3.8, 3.8); }
+      g[1].forEach(r => { p.setFontSize(9.5); const h = Math.max(5 * p.splitTextToSize(r[0], 84).length + (r[1] ? 4.6 * p.splitTextToSize(r[1], 88).length : 0), 4.7 * p.splitTextToSize(r[2] || '', 72).length); room(h + 3); if (ticks !== false && !g[2]) { p.setDrawColor(...SOFT); p.setLineWidth(0.35); p.rect(X + 1, y - 3.4, 3.8, 3.8); }
         const a = T(p, r[0], X + 8, y, { b: 1, s: 10.5, w: 88 }), b = T(p, r[2] || '', X + 100, y, { s: 9.5, w: 74 }), c = r[1] ? T(p, r[1], X + 8, a - 0.4, { s: 9, c: SOFT, w: 88 }) : a; y = Math.max(b, c) + 1.8; }); y += 2.5; });
     (notes || []).forEach(n => { const h = p.splitTextToSize(n[1], 174).length * 4.8 + 9; room(h); y = T(p, n[0], X, y, { b: 1, s: 11.5 }) + 0.3; y = T(p, n[1], X, y, { s: 10.5 }) + 3; });
     return out(p);

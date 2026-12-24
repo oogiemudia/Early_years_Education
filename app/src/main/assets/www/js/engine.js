@@ -219,7 +219,7 @@
       const d = addDays(today, i), p = kid.plan[d] || {};
       state.slots.filter(s => p[s.id]).forEach(s => {
         if (doneIn(kid, d, s.id)) return; const a = live(C.byId[p[s.id]], kid, d); const [h, m] = s.time.split(':').map(Number); const t = parse(d); t.setHours(h, m - (state.lead || 0), 0, 0);
-        out.push({ id: `${kid.id}|${d}|${s.id}`, at: t.getTime(), slot: s.id, slotName: s.name, title: `${s.name}: ${a.t}`, ring: state.ring === 'all' || (state.ring !== 'none' && s.id !== 'bed'), say: fill(a.q, kid), body: fill(a.d[0], kid) });
+        out.push({ id: `${kid.id}|${d}|${s.id}`, at: t.getTime(), slot: s.id, slotName: s.name, title: `${s.name}: ${a.t}`, ring: state.ring === 'all' || (state.ring !== 'none' && s.id !== 'bed'), say: fill(a.q, kid), body: fill(`${/^(Nothing|Space)/.test(a.n) ? '' : `You need: ${a.n[0] === '{' ? a.n : a.n[0].toLowerCase() + a.n.slice(1)}. `}${a.d[0]}`, kid) });
       });
     }
     return out.sort((a, b) => a.at - b.at);

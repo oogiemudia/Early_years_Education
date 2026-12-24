@@ -289,23 +289,6 @@
     ['cloth2', 'Washing-up liquid, cloths and a towel', 1, 1, 0, 9, 2, 6, 'H', 'tesco', '', 'Wash second-hand things before they join the shelf. Spills get mopped by whoever spilled.', '', '']
   ];
 
-  /* Which items each activity uses. Activities not listed need nothing, or something of the day such as breakfast. */
-  const FOR = {
-    'needs-1b': 'bubbles', 'needs-2b': 'stiff', 'needs-3b': 'bagsh food', 'needs-4b': 'crayon paper', 'needs-5a': 'choice', 'needs-5b': 'first',
-    'speak-2a': 'crayon paper', 'speak-2b': 'wash', 'speak-3a': 'teddy', 'speak-4a': 'puppets', 'speak-5a': 'ride timer', 'speak-5b': 'feelb',
-    'peers-1a': 'duplo', 'peers-1b': 'ball', 'peers-2a': 'cups unit', 'peers-2b': 'tea', 'peers-3a': 'post', 'peers-3b': 'roll crayon', 'peers-4a': 'tea menu serve', 'peers-4b': 'bubbles', 'peers-5b': 'boxes denkit',
-    'solo-1a': 'jig', 'solo-1b': 'clean mirror', 'solo-2a': 'timer', 'solo-2b': 'table shelf', 'solo-3b': 'easy', 'solo-4a': 'card', 'solo-5a': 'pack', 'solo-5b': 'jig',
-    'job-1a': 'cut', 'job-1b': 'step', 'job-2a': 'tea serve', 'job-2b': 'wash', 'job-3a': 'serve cut', 'job-3b': 'env', 'job-4a': 'cut', 'job-4b': 'plant jug', 'job-5a': 'chart', 'job-5b': 'tidy labels',
-    'feel-1a': 'mirror hand', 'feel-2a': 'teddy', 'feel-3b': 'feelb', 'feel-4a': 'den soft bean', 'feel-4b': 'teddy doc', 'feel-5a': 'crayon paper box',
-    'join-1b': 'three', 'join-2a': 'pics', 'join-3a': 'farm cups', 'join-3b': 'teddy', 'join-4a': 'first', 'join-4b': 'phones',
-    'story-1a': 'photo', 'story-1b': 'photo facts', 'story-2a': 'repeat', 'story-2b': 'songs rhyme', 'story-3a': 'repeat', 'story-3b': 'dress', 'story-4a': 'repeat', 'story-4b': 'bags', 'story-5a': 'repeat', 'story-5b': 'blank',
-    'sound-1a': 'sbox', 'sound-1b': 'pans', 'sound-2a': 'stick', 'sound-2b': 'rhyme', 'sound-4b': 'basket bag', 'sound-5a': 'bag',
-    'marks-1a': 'crayon roll', 'marks-1b': 'water', 'marks-2a': 'paper crayon cars', 'marks-2b': 'tray rice', 'marks-3b': 'note', 'marks-4a': 'crayon', 'marks-5a': 'paper pencil', 'marks-5b': 'note',
-    'count-1b': 'tea', 'count-2a': 'count', 'count-2b': 'bath', 'count-3a': 'duplo', 'count-3b': 'cloths farm', 'count-5a': 'boxes teddy', 'count-5b': 'count cloths',
-    'sort-1a': 'wash', 'sort-1b': 'bag tray', 'sort-2a': 'farm food', 'sort-2b': 'three', 'sort-3a': 'cut', 'sort-4b': 'treas', 'sort-5a': 'count loose', 'sort-5b': 'duplo nature',
-    'uw-2': 'seed pots', 'uw-3': 'album', 'uw-4': 'nature magn', 'ead-1': 'pans shake', 'ead-2': 'play scarf', 'ead-3': 'boxes', 'ead-4': 'coll glue', 'pd-2': 'dough doughk', 'pd-3': 'tape', 'pd-4': 'easy dollk'
-  };
-
   /* A box for each skill: what goes in, how to show it, and what to say */
   const BOXES = {
     needs: { in: 'bubbles stiff choice bagsh food', show: 'Blow once, close the lid, and say “More, please.” Open it. Do that twice.', turn: 'Hold the tub near your face. Count to five in your head. Any look, point, sign or word counts.', swap: '{N} is the bubble boss. You have to ask {him}.', end: '“Last one.” One big blow, lid on, back on the shelf together.', say: 'More, please.' },
@@ -425,8 +408,7 @@
   const mid = x => (x.lo + x.hi) / 2, cost = (x, thrifty) => !thrifty ? mid(x) : x.w === 'N' ? mid(x) : x.w === 'U' ? mid(x) / 3 : x.lo;
   const round5 = n => Math.round(n / 5) * 5;
   const total = (l, thrifty) => round5(l.reduce((n, x) => n + cost(x, thrifty), 0));
-  const forAct = id => (FOR[id] || '').split(' ').filter(Boolean).map(i => byId[i]).filter(Boolean);
   const small = x => /^Small parts/.test(x.care || '');
   const ages = x => { const y = n => n < 1 ? `${Math.round(n * 12)} months` : String(n).replace('.5', '½').replace('.8', '¾'); return x.a === 0 ? `birth to ${y(x.b)}` : x.a < 1 ? `${y(x.a)} to ${x.b < 1 ? y(x.b) : y(x.b) + (x.b === 1 ? ' year' : ' years')}` : `${y(x.a)} to ${y(x.b)}`; };
-  window.KIT = { FIRST, STEPS, step, ZONES, ITEMS, byId, FOR, BOXES, RULES, SAFE, NOT, SHOPS, TYPES, LINKS, GROUP, WAYS, mid, cost, total, forAct, small, ages };
+  window.KIT = { FIRST, STEPS, step, ZONES, ITEMS, byId, BOXES, RULES, SAFE, NOT, SHOPS, TYPES, LINKS, GROUP, WAYS, mid, cost, total, small, ages };
 })();
