@@ -136,7 +136,7 @@ body.listening .fab{bottom:calc(178px + var(--bot))}
 .pages.five{margin:0;padding:3px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:12px;gap:0}.pages.five button{border:0;text-align:center;padding:8px 2px}.pages.five button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
 
 .field{display:flex;flex-direction:column;gap:6px}.field>span,.flabel{font-size:14px;font-weight:700}.field em{font-style:normal;font-weight:400;font-size:13.5px;color:var(--muted)}
-.app input[type=text],.app input[type=date],.app input[type=time],.app input[type=month],.app select,.app textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);min-height:46px}
+.app input[type=text],.app input[type=number],.app input[type=date],.app input[type=time],.app input[type=month],.app select,.app textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);min-height:46px}
 .app textarea{min-height:96px;resize:vertical;line-height:1.5;display:block}
 .app .card input::placeholder,.app textarea::placeholder{color:var(--muted);opacity:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
@@ -158,6 +158,10 @@ body.listening .fab{bottom:calc(178px + var(--bot))}
 .prog{display:flex;gap:6px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--accent)}
 
 .note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.note p{margin:4px 0 10px}.note p:last-child{margin-bottom:0}
+.li.kit{gap:4px;padding:4px 0}.li.kit>svg{width:16px;height:16px;color:var(--muted);flex:0 0 16px}.kchk{width:44px;height:48px;flex:0 0 44px;display:grid;place-items:center;color:transparent}.kchk svg{width:28px;height:28px;padding:5px;border-radius:9px;border:2px solid var(--line);background:var(--surface)}.kchk.on{color:#fff}.kchk.on svg{background:var(--good);border-color:var(--good)}.kitrow{min-width:0;padding:7px 4px}.kitrow b,.kitrow span{display:block}.kitrow .muted{font-size:13.5px}
+.chip svg{width:15px;height:15px;margin-right:5px}
+.stack{display:flex;flex-direction:column;gap:14px}.care{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.plan{width:100%;height:auto;display:block}.plan g{cursor:pointer}.plan rect{fill:var(--surface2);stroke:var(--line);stroke-width:1.5}.plan text{font-size:12.5px;font-weight:700;fill:var(--ink);text-anchor:middle}.plan .n{font-size:11px;font-weight:600;fill:var(--muted)}.plan .win{stroke:var(--accent);stroke-width:5;stroke-linecap:round}.plan g:focus-visible rect{stroke:var(--accent);stroke-width:3}.plan .z-body{stroke-dasharray:5 5;fill:none}.plan .z-calm,.plan .z-books{fill:var(--accent-soft)}.plan .z-marks,.plan .z-talk{fill:var(--gold-soft)}.plan .z-senses,.plan .z-world{fill:var(--good-soft)}
 /* dyslexia-friendly display */
 .dys .app,.dys .app *{font-family:"Lexend","Side Reader",system-ui,sans-serif!important;letter-spacing:.02em}.dys .inner{line-height:1.65}
 :root:not([data-theme="dark"]) .dys .app{--surface:#FFFDF6;--surface2:#F6F1E3}
