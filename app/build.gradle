@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.sidebyside'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.sidebyside'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    // The signing key is never in this repository. Set these four values to build an update your phone will accept.
+    def key = System.getenv('SBS_KEYSTORE')
+    if (key) signingConfigs { release { storeFile file(key); storeType 'PKCS12'; storePassword System.getenv('SBS_PASSWORD'); keyAlias 'side-by-side'; keyPassword System.getenv('SBS_PASSWORD') } }
+    buildTypes { release { minifyEnabled false; if (key) signingConfig signingConfigs.release } }
+    androidResources { noCompress 'webp', 'woff2' }
+    lint { abortOnError false }
+}
+
+dependencies { testImplementation 'junit:junit:4.13.2' }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Side by Side</string>
+    <string name="widget">What to say next</string>
+    <string name="share_in">Nursery theme</string>
+    <string name="channel">Activity reminders</string>
+    <string name="did_it">We did it</string>
+    <string name="in_an_hour">In an hour</string>
+    <string name="nothing_due">Nothing planned. Enjoy each other.</string>
+    <color name="ink">#16243f</color>
+    <color name="sun">#ffc93c</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorPrimary">@color/ink</item>
+        <item name="android:colorAccent">@color/ink</item>
+    </style>
+</resources>

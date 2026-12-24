@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.p12
+*.jks
+*.keystore
+password.txt
+# Never commit a family’s own data
+*starter*.json
+*backup*.json
