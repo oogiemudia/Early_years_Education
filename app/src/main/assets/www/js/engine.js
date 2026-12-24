@@ -31,7 +31,7 @@
     id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name, pron: 'she', born: '', peg: 'duck', homeLang: '', style: 0, focus: ['needs', 'peers'], levels: Object.fromEntries(C.SK.map(s => [s.id, 1])),
     log: [], checks: [], journal: [], plan: {}, theme: { id: 'any', text: '', from: '' }, goals: [], words: {}, played: {}, moves: [], cards: {}, meetings: [], dates: [], review: {}, adapt: [], moved: {}
   });
-  const newState = () => ({ v: 1, kids: [], cur: '', pace: 'light', slots: SLOTS.map(s => ({ ...s })), repeat: 20, quiet: '20:30', remind: true, playMins: 10, lead: 10, seen: {}, ring: 'day', energy: {}, look: { theme: 'auto', dys: false }, lib: {}, saved: [], fmt: {}, lessons: {}, slips: [], reflect: {}, weekPace: {}, mins: 10 });
+  const newState = () => ({ v: 1, kids: [], cur: '', pace: 'light', slots: SLOTS.map(s => ({ ...s })), repeat: 20, quiet: '20:30', remind: true, playMins: 10, lead: 10, seen: {}, ring: 'day', energy: {}, look: { theme: 'auto', dys: false }, lib: {}, saved: [], fmt: {}, lessons: {}, slips: [], reflect: {}, weekPace: {}, mins: 10, kit: {}, paid: {} });
 
   /* Suggested starting level from age in months. Parents then adjust with check-ins. */
   const ageMonths = (born, today) => { if (!/^\d{4}-\d{2}/.test(born || '')) return null; const [y, m] = born.split('-').map(Number); const t = parse(today); return (t.getFullYear() - y) * 12 + t.getMonth() + 1 - m; };

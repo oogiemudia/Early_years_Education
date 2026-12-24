@@ -137,6 +137,9 @@
     ['Good', 'Real photographs', 'Very young children carry a new word from page to real life more easily from photographs than from cartoons.', 'Ganea and colleagues, 2008. Simcock and DeLoache, 2006.'],
     ['Early', 'Prompts that tell you what to say', 'Conversation prompts built into e-books get adults talking more and better. Whether that lifts children’s own language is less certain.', 'Mathers and colleagues, University of Oxford.'],
     ['Early', 'Home language', 'In a small study of children learning English in early years settings, those who kept using their home language settled into English best.', 'Teanga, 2019.'],
+    ['Early', 'Fewer things out at once', 'In a study of 36 toddlers, four toys in the room led to longer and more varied play than sixteen. So the learning room shows about eight things and rests the others.', 'Dauch and colleagues, 2018.'],
+    ['Early', 'Calm walls', 'In a small study in a pretend classroom, five-year-olds were off task more and learned less when the walls were covered in displays. So one board is enough.', 'Fisher, Godwin and Seltman, 2014.'],
+    ['Early', 'Quiet toys', 'With 26 parents and babies, electronic toys led to fewer words and fewer turns than blocks and books. So the room list has almost nothing that talks.', 'Sosa, 2016.'],
     ['Left out', 'Online parent groups', 'A large independent UK trial of a similar app found no overall gain in language, though some longer-term signs were better. Groups would also mean sharing other families’ details.', 'Education Endowment Foundation, EasyPeasy.'],
     ['Left out', 'A score for the child', 'Nothing in the app says a child is behind. The ring counts what you did together this week. Steps show where to start, not how good anyone is.', 'A choice, not a study.']
   ];
