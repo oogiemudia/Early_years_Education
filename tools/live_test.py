@@ -20,5 +20,5 @@ if s['waiting']:
     launch(); p = Page(); check('a broken update is dropped and the app still opens', p.js('window.PAGE') == a and p.js("document.querySelector('h1').textContent") == 'Side by Side', p.js('window.PAGE'))
 else: check('a broken update is dropped and the app still opens', False, s)
 # the tutor's sign-in page, with the phone's clock right
-p.js("localStorage.clear();const s=__sbs.state,k=ENGINE.newKid('Ada');s.kids.push(k);s.cur=k.id;__sbs.sync();__sbs.go('home');document.querySelector('[data-a=tutor]').click();1"); time.sleep(25); shot('15-tutor'); c = Page('claude.ai', 12); print(c.url, c.js('document.title'), (c.js('document.body.innerText') or '')[:200])
+p.js("localStorage.clear();const s=__sbs.state,k=ENGINE.newKid('Ada');s.kids.push(k);s.cur=k.id;__sbs.sync();1"); time.sleep(2); sh(f'am force-stop {P}'); launch(); p = Page(); p.js("document.querySelector('[data-a=tutor]').click();1"); time.sleep(25); shot('15-tutor'); c = Page('claude.ai', 12); print(c.url, c.js('document.title'), (c.js('document.body.innerText') or '')[:200])
 open(f'{OUT}/results.txt', 'a').write('\n' + '\n'.join(f"{'PASS' if o else 'FAIL'}  {n}  {'' if o else i}" for n, o, i in results)); sys.exit(0 if all(o for _, o, _ in results) else 1)
