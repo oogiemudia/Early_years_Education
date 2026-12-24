@@ -11,6 +11,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - name: Check the pages
+        run: |
+          python3 tools/page.py check
+          pip install playwright && python3 -m playwright install --with-deps chromium && python3 tools/page_test.py
       - name: Test and build
         env:
           KEY: ${{ secrets.SBS_KEYSTORE_BASE64 }}

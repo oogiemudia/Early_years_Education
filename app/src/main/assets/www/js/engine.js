@@ -13,9 +13,9 @@
   const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   const PRON = {
-    she: { she: 'she', her: 'her', him: 'her', hers: 'hers', s: 's', es: 'es', is: 'is', has: 'has', does: 'does', was: 'was' },
-    he: { she: 'he', her: 'his', him: 'him', hers: 'his', s: 's', es: 'es', is: 'is', has: 'has', does: 'does', was: 'was' },
-    they: { she: 'they', her: 'their', him: 'them', hers: 'theirs', s: '', es: '', is: 'are', has: 'have', does: 'do', was: 'were' }
+    she: { she: 'she', her: 'her', him: 'her', hers: 'hers', s: 's', es: 'es', is: 'is', has: 'has', does: 'does', was: 'was', re: 's', isnt: 'isn’t' },
+    he: { she: 'he', her: 'his', him: 'him', hers: 'his', s: 's', es: 'es', is: 'is', has: 'has', does: 'does', was: 'was', re: 's', isnt: 'isn’t' },
+    they: { she: 'they', her: 'their', him: 'them', hers: 'theirs', s: '', es: '', is: 'are', has: 'have', does: 'do', was: 'were', re: 're', isnt: 'aren’t' }
   };
   const fill = (t, kid) => {
     if (!t) return ''; const p = PRON[kid.pron] || PRON.they;
@@ -29,9 +29,9 @@
   ];
   const newKid = (name) => ({
     id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name, pron: 'she', born: '', peg: 'duck', homeLang: '', style: 0, focus: ['needs', 'peers'], levels: Object.fromEntries(C.SK.map(s => [s.id, 1])),
-    log: [], checks: [], journal: [], plan: {}, theme: { id: 'any', text: '', from: '' }, goals: [], words: {}, played: {}, moves: []
+    log: [], checks: [], journal: [], plan: {}, theme: { id: 'any', text: '', from: '' }, goals: [], words: {}, played: {}, moves: [], cards: {}, meetings: [], dates: [], review: {}, adapt: [], moved: {}
   });
-  const newState = () => ({ v: 1, kids: [], cur: '', pace: 'light', slots: SLOTS.map(s => ({ ...s })), repeat: 20, quiet: '20:30', remind: true, playMins: 10, lead: 10, seen: {} });
+  const newState = () => ({ v: 1, kids: [], cur: '', pace: 'light', slots: SLOTS.map(s => ({ ...s })), repeat: 20, quiet: '20:30', remind: true, playMins: 10, lead: 10, seen: {}, ring: 'day', energy: {}, look: { theme: 'auto', dys: false }, lib: {}, saved: [], fmt: {}, lessons: {}, slips: [], reflect: {}, weekPace: {}, mins: 10 });
 
   /* Suggested starting level from age in months. Parents then adjust with check-ins. */
   const ageMonths = (born, today) => { if (!/^\d{4}-\d{2}/.test(born || '')) return null; const [y, m] = born.split('-').map(Number); const t = parse(today); return (t.getFullYear() - y) * 12 + t.getMonth() + 1 - m; };
@@ -63,6 +63,10 @@
 
   const weekStart = d0 => { const d = parse(d0); return addDays(d0, -((d.getDay() + 6) % 7)); };
   const DAYS3 = [0, 2, 4];
+  const paceOn = (state, d) => (state.weekPace || {})[weekStart(d)] || state.pace;
+  const dayN = d => parse(d).toLocaleDateString('en-GB', { weekday: 'long' });
+  /* Every change the app makes is written down, so nothing is hidden. */
+  const note = (kid, d, h, p, undo) => { (kid.adapt = kid.adapt || []).unshift({ at: Date.now(), d, h, p, ...(undo ? { undo } : {}) }); kid.adapt.length = Math.min(kid.adapt.length, 80); };
   /* One focus skill for the whole week. Trials of parent prompts found three a week on one skill
      worked better than one or five, so that is the default pace. */
   function weekSkill(kid, date) {
@@ -109,17 +113,55 @@
       const put = (slot, id) => { if (!id || q[slot]) return; q[slot] = id; used.add(id); const x = C.byId[id]; if (x.skill) used.add('s:' + x.skill); };
       const k3 = DAYS3.indexOf(wd);
       if (had) { /* today was planned ahead: only bring back something missed */ }
-      else if (k3 >= 0 && state.pace !== 'story') { const id = weekSet(kid, d)[k3]; const sl = slotFor(state, C.byId[id]); put(sl, id); }
-      if (state.pace !== 'story' && i === 0 && !Object.keys(q).some(s => s !== 'bed')) {
-        for (let b = 1; b <= 2 && !Object.keys(q).some(s => s !== 'bed'); b++) { const y = addDays(d, -b), yp = kid.plan[y]; if (yp) Object.keys(yp).filter(s => s !== 'bed').forEach(s => { if (!doneIn(kid, y, s) && C.byId[yp[s]] && !Object.keys(q).some(z => z !== 'bed')) put(s, yp[s]); }); if (yp && Object.keys(yp).some(s => s !== 'bed')) break; }
+      else if (k3 >= 0 && paceOn(state, d) !== 'story') { const id = weekSet(kid, d)[k3]; const sl = slotFor(state, C.byId[id]); put(sl, id); }
+      if (paceOn(state, d) !== 'story' && i === 0 && !Object.keys(q).some(s => s !== 'bed')) {
+        for (let b = 1; b <= 2 && !Object.keys(q).some(s => s !== 'bed'); b++) { const y = addDays(d, -b), yp = kid.plan[y]; if (yp) Object.keys(yp).filter(s => s !== 'bed').forEach(s => { if (!doneIn(kid, y, s) && C.byId[yp[s]] && !Object.keys(q).some(z => z !== 'bed')) { put(s, yp[s]); (kid.moved = kid.moved || {})[d + s] = y; note(kid, d, `Brought back “${C.byId[yp[s]].t}”`, `It wasn’t ticked on ${dayN(y)}, so it’s back today. Two missed days at most, then it’s let go.`); } }); if (yp && Object.keys(yp).some(s => s !== 'bed')) break; }
       }
-      if (!had && state.pace === 'daily' && !Object.keys(q).length) { const on = state.slots.filter(s => s.on && s.id !== 'bed'); if (on.length) { const s = on[wd % on.length].id; put(s, pick(kid, d, s, used)); } }
-      if (!had && state.pace === 'full') state.slots.filter(s => s.on && s.id !== 'bed' && !q[s.id]).forEach(s => put(s.id, pick(kid, d, s.id, used)));
+      if (!had && paceOn(state, d) === 'daily' && !Object.keys(q).length) { const on = state.slots.filter(s => s.on && s.id !== 'bed'); if (on.length) { const s = on[wd % on.length].id; put(s, pick(kid, d, s, used)); } }
+      if (!had && paceOn(state, d) === 'full') state.slots.filter(s => s.on && s.id !== 'bed' && !q[s.id]).forEach(s => put(s.id, pick(kid, d, s.id, used)));
       if (slots.bed.on) put('bed', bedAct(kid, d));
     }
     return kid.plan;
   }
   const replan = (kid, from) => Object.keys(kid.plan).forEach(d => { if (d >= from) delete kid.plan[d]; });
+  /* "I'll miss it": the activity goes to the next day with room. A story simply waits for tomorrow's. */
+  function miss(state, kid, d, slot, today) {
+    const id = (kid.plan[d] || {})[slot]; if (!id) return null; const a = C.byId[id];
+    if (slot === 'bed') { delete kid.plan[d].bed; note(kid, today, 'Skipped a story night', 'No catching up needed. Tomorrow has its own.', { act: id, d, slot }); return { to: null }; }
+    for (let i = 1; i < 8; i++) {
+      const t = addDays(d, i); const q = kid.plan[t]; if (!q || Object.keys(q).some(s => s !== 'bed') || doneIn(kid, t, slot)) continue;
+      q[slot] = id; delete kid.plan[d][slot]; (kid.moved = kid.moved || {})[t + slot] = d; note(kid, today, `Moved “${a.t}”`, `From ${dayN(d)} to ${dayN(t)}, the next day with room.`, { act: id, d, slot, to: t }); return { to: t };
+    }
+    delete kid.plan[d][slot]; note(kid, today, `Let go of “${a.t}”`, 'The next week is full, so it’s dropped, not squeezed in.', { act: id, d, slot }); return { to: null };
+  }
+  function undo(kid, n, today) {
+    const u = n && n.undo; if (!u || n.undone || u.d < today || !kid.plan[u.d] || kid.plan[u.d][u.slot]) return false;
+    if (u.to && kid.plan[u.to] && kid.plan[u.to][u.slot] === u.act) { delete kid.plan[u.to][u.slot]; delete (kid.moved || {})[u.to + u.slot]; } kid.plan[u.d][u.slot] = u.act; n.undone = true; return true;
+  }
+  /* Story nights in a row. Tonight only counts once it's done, and doesn't break the run before then. */
+  function streak(kid, today) { const ok = d => kid.log.some(l => l.d === d && l.slot === 'bed' && l.res && l.res !== 'no'); let n = 0, d = ok(today) ? today : addDays(today, -1); while (ok(d) && n < 999) { n++; d = addDays(d, -1); } return n; }
+  /* This week together: what's done out of what was planned. It counts the family, not the child. */
+  function week(kid, date) {
+    const w = weekStart(date); let plan = 0, done = 0; for (let i = 0; i < 7; i++) { const d = addDays(w, i), p = Object.keys(kid.plan[d] || {}), l = kid.log.filter(x => x.d === d && x.res && x.res !== 'no').map(x => x.slot); plan += new Set([...p, ...l]).size; done += new Set(l).size; }
+    return { plan, done };
+  }
+  /* Photo word cards: said it, with help, not yet. They come back after 1, 3, 7, 16 and 35 days. */
+  const GAPS = [1, 3, 7, 16, 35], NEW_CARDS = 4;
+  function cardsDue(kid, today) {
+    const c = kid.cards = kid.cards || {}, old = Object.keys(c).filter(k => WD.W[k] && c[k].due <= today).sort((a, b) => c[a].due < c[b].due ? -1 : 1), fresh = Object.values(c).filter(x => x.first === today).length;
+    const add = WD.THEMES[themeOf(kid, today)].words.filter(k => WD.W[k] && !WD.W[k].alt && !c[k]).slice(0, Math.max(0, NEW_CARDS - fresh)); return [...old, ...add].slice(0, 8);
+  }
+  function rateCard(kid, id, g, today) { const c = kid.cards[id] || { n: 0, first: today }; c.n = g === 2 ? Math.min(c.n + 1, GAPS.length) : g === 1 ? Math.max(1, c.n) : 0; c.due = addDays(today, g === 2 ? GAPS[c.n - 1] : g === 1 ? 1 : 1); c.at = today; c.last = g; kid.cards[id] = c; return c; }
+  /* For you: what to read, watch or listen to. This week's skill first, then what has helped before. */
+  const fmtRate = (state, k) => { const f = (state.fmt || {})[k]; return f && f.n ? (f.yes + 0.5 * f.partly + 1) / (f.n + 2) : 0.5; };
+  function libPicks(state, kid, today, mins) {
+    const wk = weekSkill(kid, today), r = rng(kid.id + today + 'lib'), out = [];
+    root.LIBRARY.forEach(x => { const st = (state.lib || {})[x.id] || {}; if (st.hide) return; let sc = r() * 0.6 + fmtRate(state, x.k) * 2; const i = x.s.indexOf(wk); if (i >= 0) sc += 3 - i * 0.5; else if (x.s.some(s => kid.focus.includes(s))) sc += 1.2; if (st.done) sc -= 4; if (state.saved.includes(x.id)) sc += 0.8; if (mins && x.m > mins + 5) sc -= 1.5; out.push([sc, x]); });
+    return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  }
+  const libWhy = (state, kid, x, today) => { const wk = weekSkill(kid, today), nm = id => C.SK.find(s => s.id === id).name.toLowerCase(), f = (state.fmt || {})[x.k]; const a = x.s.includes(wk) ? `It’s about this week’s skill, ${nm(wk)}.` : (() => { const s = x.s.find(i => kid.focus.includes(i)); return s ? `It helps with ${nm(s)}, one of the things you chose.` : `It helps with ${nm(x.s[0])}.`; })(); return a + (f && f.n >= 2 && fmtRate(state, x.k) > 0.6 ? ` ${x.k === 'Read' ? 'Reading' : x.k === 'Watch' ? 'Watching' : 'Listening'} has helped you before.` : ''); };
+  /* Skills to try next: the ones you chose that haven't had a turn for two weeks */
+  const tryNext = (kid, today) => C.SK.map(s => { const l = kid.log.filter(x => x.skill === s.id && x.res && x.res !== 'no').slice(-1)[0]; return { s, ago: l ? between(l.d, today) : 99, f: kid.focus.includes(s.id) }; }).filter(x => x.ago >= 14).sort((a, b) => b.f - a.f || b.ago - a.ago).slice(0, 3);
   /* Swap for something else that fits the same moment, staying on this week's skill where possible */
   const swap = (state, kid, date, slot) => {
     const cur = kid.plan[date][slot], x = C.byId[cur]; kid.swaps = (kid.swaps || 0) + 1;
@@ -154,7 +196,7 @@
     const lv = kid.levels[skill]; let to = lv;
     if (ans === 'yes') to = Math.min(5, lv + 1); if (ans === 'no' && lv > 1) { const r = recent(kid, skill, 3); if (r.filter(l => l.res === 'shown').length >= 2) to = lv - 1; }
     kid.checks.push({ d: today, skill, level: lv, ans, to });
-    if (to !== lv) { kid.levels[skill] = to; kid.moves.push({ d: today, skill, from: lv, to }); replan(kid, addDays(today, 1)); }
+    if (to !== lv) { kid.levels[skill] = to; kid.moves.push({ d: today, skill, from: lv, to }); replan(kid, addDays(today, 1)); note(kid, today, `${C.SK.find(s => s.id === skill).name}: ${to > lv ? 'up' : 'back'} to step ${to}`, to > lv ? 'You said it’s mostly easy now, so the next activities stretch a little.' : 'It’s been tricky, so the next ones are easier.'); }
     return to;
   }
 
@@ -177,11 +219,11 @@
       const d = addDays(today, i), p = kid.plan[d] || {};
       state.slots.filter(s => p[s.id]).forEach(s => {
         if (doneIn(kid, d, s.id)) return; const a = live(C.byId[p[s.id]], kid, d); const [h, m] = s.time.split(':').map(Number); const t = parse(d); t.setHours(h, m - (state.lead || 0), 0, 0);
-        out.push({ id: `${kid.id}|${d}|${s.id}`, at: t.getTime(), slot: s.id, slotName: s.name, title: `${s.name}: ${a.t}`, say: fill(a.q, kid), body: fill(a.d[0], kid) });
+        out.push({ id: `${kid.id}|${d}|${s.id}`, at: t.getTime(), slot: s.id, slotName: s.name, title: `${s.name}: ${a.t}`, ring: state.ring === 'all' || (state.ring !== 'none' && s.id !== 'bed'), say: fill(a.q, kid), body: fill(a.d[0], kid) });
       });
     }
     return out.sort((a, b) => a.at - b.at);
   }
 
-  root.ENGINE = { iso, parse, addDays, between, rng, shuffle, fill, newKid, newState, ageMonths, levelForAge, band, themeOf, live, needsHints, areaCount, doneIn, ensurePlan, replan, swap, weekSkill, weekSet, screenRest, dueCheck, answerCheck, tagNote, reminders, weekStart, recent };
+  root.ENGINE = { iso, parse, addDays, between, rng, shuffle, fill, newKid, newState, ageMonths, levelForAge, band, themeOf, live, needsHints, areaCount, doneIn, ensurePlan, replan, swap, weekSkill, weekSet, screenRest, dueCheck, answerCheck, tagNote, reminders, weekStart, recent, paceOn, note, miss, undo, streak, week, cardsDue, rateCard, libPicks, libWhy, fmtRate, tryNext };
 })(typeof window !== 'undefined' ? window : global);
