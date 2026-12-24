@@ -1,6 +1,7 @@
 name: Phone test
 on: { push: { branches: [device-check] } }
 permissions: { contents: write }
+concurrency: { group: phones, cancel-in-progress: true }
 jobs:
   links:
     runs-on: ubuntu-latest
@@ -16,7 +17,10 @@ jobs:
       - run: |
           python3 tools/page.py check
           ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
-          mkdir apks; cp app/build/outputs/apk/debug/*.apk apks/debug.apk; cp app/build/outputs/apk/release/*.apk apks/release-unsigned.apk; ls -la apks
+          mkdir apks; cp app/build/outputs/apk/debug/*.apk apks/debug.apk; cp app/build/outputs/apk/release/*.apk apks/release-unsigned.apk
+          rm app/src/main/assets/www/page.json; echo 'window.PAGE = 1;' > app/src/main/assets/www/js/page.js; echo '// older' >> app/src/main/assets/www/js/ui.js; python3 tools/page.py
+          ./gradlew --no-daemon assembleDebug; cp app/build/outputs/apk/debug/*.apk apks/old-page.apk; ls -la apks
+          B=device-check-results-36; mkdir /tmp/r; cp apks/release-unsigned.apk /tmp/r/; cd /tmp/r && git init -q -b $B && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -qm build && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
       - uses: actions/upload-artifact@v4
         with: { name: apks, path: apks }
   phone:
@@ -39,7 +43,8 @@ jobs:
           nohup $S/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 -cores 3 -camera-front emulated -camera-back emulated > /tmp/emu.log 2>&1 &
       - run: |
           adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 75; adb shell input keyevent 82
-          python3 tools/device_test.py apks/debug.apk out $([ -f check/final.apk ] && echo check/older.apk check/final.apk)
+          python3 tools/device_test.py apks/debug.apk out $([ -f check/final.apk ] && echo check/older.apk check/final.apk) | tee out.log; A=${PIPESTATUS[0]}
+          python3 tools/live_test.py apks/old-page.apk out | tee -a out.log; B=${PIPESTATUS[0]}; mkdir -p out; cp out.log out/run.txt; exit $((A + B))
       - if: always()
         run: |
           mkdir -p out; tail -20 /tmp/emu.log > out/emu.txt || true
