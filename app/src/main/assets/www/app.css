@@ -157,6 +157,7 @@ body.listening .fab{bottom:calc(178px + var(--bot))}
 .setup .inner{padding-bottom:28px;min-height:100%}.setup .end{margin-top:auto;display:grid;gap:8px}.setup h1{font-size:25px}
 .prog{display:flex;gap:6px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--accent)}
 
+.note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.note p{margin:4px 0 10px}.note p:last-child{margin-bottom:0}
 /* dyslexia-friendly display */
 .dys .app,.dys .app *{font-family:"Lexend","Side Reader",system-ui,sans-serif!important;letter-spacing:.02em}.dys .inner{line-height:1.65}
 :root:not([data-theme="dark"]) .dys .app{--surface:#FFFDF6;--surface2:#F6F1E3}

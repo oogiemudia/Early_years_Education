@@ -10,14 +10,17 @@
     <color name="ink">#16243f</color>
     <color name="night">#111A2E</color>
     <color name="sun">#ffc93c</color>
-    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <!-- values-v35 adds to these two, so the screens keep clear of the phone's own bars -->
+    <style name="Fit.Light" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <style name="Fit.Dark" parent="@android:style/Theme.Material.NoActionBar" />
+    <style name="App" parent="Fit.Light">
         <item name="android:windowBackground">@android:color/white</item>
         <item name="android:statusBarColor">@android:color/white</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:colorPrimary">@color/ink</item>
         <item name="android:colorAccent">@color/ink</item>
     </style>
-    <style name="Alarm" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Alarm" parent="Fit.Dark">
         <item name="android:windowBackground">@color/night</item>
         <item name="android:statusBarColor">@color/night</item>
         <item name="android:navigationBarColor">@color/night</item>

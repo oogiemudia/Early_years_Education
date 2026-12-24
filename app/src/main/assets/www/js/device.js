@@ -41,6 +41,7 @@
     video(o) { if (has('videoPlay')) return J.videoPlay(JSON.stringify(o)); return false; }, videoDone() { try { return JSON.parse(has('videoTake') ? J.videoTake() || 'null' : 'null'); } catch (e) { return null; } },
     savedPages() { try { return JSON.parse(has('takeSavedLinks') ? J.takeSavedLinks() || '[]' : '[]'); } catch (e) { return []; } },
     status() { try { return JSON.parse(has('status') ? J.status() : 'null'); } catch (e) { return null; } }, fix(w) { if (has('fix')) J.fix(w); }, testAlarm() { if (has('testAlarm')) J.testAlarm(); },
+    app() { try { return JSON.parse(has('appStatus') ? J.appStatus() : 'null'); } catch (e) { return null; } }, appCtl(c) { if (has('appCtl')) J.appCtl(c); },
     live() { try { return JSON.parse(has('liveStatus') ? J.liveStatus() : 'null'); } catch (e) { return null; } }, liveCtl(c) { if (has('liveCtl')) J.liveCtl(c); }, ready(n) { if (has('pageReady')) J.pageReady(n); },
     version: () => J ? J.version() : 'browser'
   };

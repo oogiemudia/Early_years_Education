@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- "Match phone" follows the phone's dark mode through this. -->
-    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="App" parent="Fit.Dark">
         <item name="android:windowBackground">@color/night</item>
         <item name="android:statusBarColor">@color/night</item>
         <item name="android:navigationBarColor">@color/night</item>
