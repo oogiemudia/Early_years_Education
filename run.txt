@@ -1,0 +1,64 @@
+Android API 36 versionName=133.0.6943.137
+Mon Dec 28 15:40:00 GMT 2026
+
+Performing Streamed Install
+Success
+
+PASS the family page loads and can’t reach the internet {'u': 'https://appassets.androidplatform.net/index.html', 'b': 'object', 's': True, 'f': False, 't': 'Side by Side', 'img': 460, 'out': 'blocked', 'pic': 'blocked', 'sock': 'blocked'}
+PASS opening a starter file 
+PASS asks before sending reminders 
+PASS first-time setup {'n': 1, 'say': '“One for you, one for you.”'}
+PASS a reminder is set with the phone     RTC_WAKEUP #11: Alarm{74e4a35 type 0 origWhen 1798473000000 whenElapsed 727058 app.sidebyside}
+      tag=*walarm*:app.sidebyside.RING
+      type=RTC_WAKEUP origWhen=2026-12-28 15:50:00.000 window=
+PASS activity page and Back 
+PASS saved after a restart 1
+first reminder after 13 s, set for 8
+came back after 48 s
+PASS reminder repeats until done (True, True)
+PASS "We did it" on the reminder stops it (True, True)
+PASS and the app knows it was done [{"d":"2026-12-28","act":"peers-3a","skill":"peers","level":3,"area":"PSED","slot":"play","res":"done"},{"d":"2026-12-28","act":"story-3a","skill":"story","level":3,"area":"LIT","slot":"bed","res":"done"}]
+PASS nursery theme shared from another app {"id":"farm","text":"We are learning about farm animals","from":"2026-12-28"}
+PASS the alarm fills the screen of a locked phone     topResumedActivity=ActivityRecord{123283545 u0 app.sidebyside/.AlarmActivity t11}
+
+PASS it rings on the alarm volume   AudioPlaybackConfiguration piid:191 deviceIds:[2] type:android.media.MediaPlayer u/pid:10216/5763 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:257 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sa
+PASS snooze sets it for ten minutes later (True, 9.9347)
+PASS "We did it" on the alarm stops it and is remembered <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="repeat" value="20" />
+    <string name="quiet">20:30</string>
+    <string name="list">[]</string>
+    <string name="done">[{"id":"kmy7g1zst4ry|2026-12-30|bed"}]</string>
+</map>
+
+PASS the app can see what the phone allows {'notifications': True, 'fullScreen': True, 'exact': True, 'battery': False, 'alarmVolume': 6}
+PASS the tutor opens in its own window and can’t see the app ('https://claude.ai/login?from=logout&reauth=1&returnTo=%2Fnew%3F', 'undefinedundefined')
+PASS the prompts say my child, not the name I’m a parent in the UK. My child is about 3 and a half. We’re working on “playing with others”. Where we are now: Takes turns with one other child while a grown-up helps. Nursery’s theme this week is farm animals. Lately we tried: Posting game (we did it).
+
+Coach me on this for five minutes. Ask me 
+PASS Back closes the tutor 
+PASS library pages open inside the app 
+PASS Save keeps a page [{"id":"pmy7g81mx0","k":"Read","t":"Introducing your child to numbers","u":"https://wordsforlife.org.uk/activities/looking-numbers/","by":"Saved by you","s":[],"m":5,"own":1}]
+PASS Listen reads a page and shows its player Reading, part 4 of 58: Introducing your child to numbers | Words for LifeBackPauseNext1×Stop
+PASS videos open on their own screen and Back returns 
+PASS follows the phone’s dark mode ('rgb(18, 26, 44)', 'rgb(255, 255, 255)')
+PASS share sheet opens for the nursery page     topResumedActivity=ActivityRecord{49172595 u0 com.android.intentresolver/.ChooserActivityLauncher t10}
+
+PASS print screen opens     topResumedActivity=ActivityRecord{27291134 u0 com.android.printspooler/.ui.PrintActivity t10}
+
+PASS talk and pause listens and stops {'a': {'ok': True}, 'r': {'seconds': 3, 'turns': 0, 'longWaits': 0, 'you': 0, 'child': 0, 'apart': False}}
+PASS recording a word {'a': {'ok': True}, 'n': 41332, 'after': 0, 'bad': ''}
+PASS camera mirror 480
+PASS Speak starts, stops and says why (True, ['ready:', 'end:'])
+PASS speech does not crash null
+PASS find game opens 
+PASS count game opens 
+PASS trace game opens 
+PASS game tiles are filled 
+PASS photo saved {'name': 'photo-my7gbxwg.jpg'}
+PASS widget on the home screen (True, True)
+PASS "We did it" on the widget moves it on (True, ['Bedtime. Say:', '“What will happen next?”'], ['Tuesday, bedtime. Say:', '“What will happen next?”'])
+PASS no crashes or script errors []
+PASS after switching the phone off and on, reminders are still set     RTC_WAKEUP #15: Alarm{dfa876a type 0 origWhen 1798156805592 whenElapsed 1125277 app.sidebyside}
+      tag=*walarm*:app.sidebyside.RING
+      operation=PendingIntent{eea245b: PendingIntentRecord{a2

@@ -1,0 +1,20 @@
+INFO         | Activated packet streamer for uwb emulation
+INFO         | Setting display: 0 configuration to: 1080x2340, dpi: 440x440 
+INFO         | setDisplayActiveConfig: id:0, 1080x2340
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 47492 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Created VkInstance:0x559a40070800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x559a40070800 for application:'' engine:''.
+INFO         | Created VkInstance:0x559a4bd38000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x559a4bd38000 for application:'' engine:''.
+ERROR        | bad color buffer handle 470
+INFO         | Created VkInstance:0x559a3ace1800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x559a3ace1800 for application:'' engine:''.
+INFO         | Created VkInstance:0x559a39d8b000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x559a39d8b000 for application:'' engine:''.
+INFO         | Boot completed in 28684 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
