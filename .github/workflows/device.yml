@@ -28,7 +28,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 55
-    strategy: { fail-fast: false, matrix: { api: [29, 34, 36] } }
+    strategy: { fail-fast: false, matrix: { api: ['29', '34', '36', '37.0'] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v4
@@ -59,4 +59,5 @@ jobs:
           for k, i in enumerate(ims): s.paste(i, ((k % c) * 368, (k // c) * (H + 8)))
           s.save('out/sheet.jpg', quality=82)
           P
+          if [ "${{ matrix.api }}" = 37.0 ]; then python3 -c "from PIL import Image; i=Image.open('out/sheet.jpg'); i.resize((i.width*2//3,i.height*2//3)).save('/tmp/s.jpg',quality=45)"; echo SHEETSTART; base64 -w 4000 /tmp/s.jpg; echo SHEETEND; exit 0; fi
           B=device-check-results-${{ matrix.api }}; mkdir /tmp/r; cp out/*.txt out/sheet.jpg /tmp/r/ || true; cd /tmp/r && git init -q -b $B && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -qm results && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B

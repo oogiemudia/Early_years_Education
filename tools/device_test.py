@@ -201,5 +201,5 @@ if REL:
             if 'Amara' in x: break
             time.sleep(3); x = ui()
         check('version 2 installs over version 1 and keeps everything', 'Success' in r and 'Amara' in x and ('Your one next step' in x or 'Still open' in x or 'today done' in x), (r[-60:], x[:200])); tap('Nursery'); time.sleep(2); tap('Moments'); time.sleep(2); shot('14-kept'); check('old moments are still there', 'Kept after the update' in ui())
-        d = sh(f'dumpsys package {P} | grep -E "flags=|versionName"'); check('the final file has no test access', 'DEBUGGABLE' not in d and '2.0' in d, d[:200])
+        d = sh(f'dumpsys package {P} | grep -E "flags=|versionName"'); check('the final file has no test access', 'DEBUGGABLE' not in d and '2.1' in d, d[:200])
 open(f'{OUT}/results.txt', 'w').write('\n'.join(f"{'PASS' if o else 'FAIL'}  {n}  {'' if o else i}" for n, o, i in results)); sys.exit(0 if all(o for _, o, _ in results) else 1)
