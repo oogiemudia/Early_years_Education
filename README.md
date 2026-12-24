@@ -24,7 +24,7 @@ The app does use the internet, for four things: library pages and films, the tut
 
 ## Install
 
-Open the APK on an Android phone (version 8 or later) and allow the install when asked.
+Open [the newest app file](https://github.com/oogiemudia/Early_years_Education/raw/main/download/side-by-side.apk) on an Android phone (version 8 or later) and allow the install when asked. In the app, tap Allow under "Let the app update itself". That's the last time you need to do it by hand.
 
 ## Build
 
@@ -40,7 +40,16 @@ A phone only accepts an update signed with the same key as the app already on it
 
 Phones look at `www/page.json` on the `main` branch every three hours at most. When its page number is higher than theirs, they fetch the files that changed, check each one against its SHA-256 fingerprint, and use them the next time the app opens. If the new pages don't draw after two tries, the old ones come back.
 
-So after changing anything under `app/src/main/assets/www`, run `python3 tools/page.py` and commit `page.json` with it. Anything pushed to `main` reaches every phone, so protect the GitHub account with two-step sign-in. Changes to the Java still need a new APK.
+So after changing anything under `app/src/main/assets/www`, run `python3 tools/page.py` and commit `page.json` with it. Anything pushed to `main` reaches every phone, so protect the GitHub account with two-step sign-in. 
+
+Changes to the Java, the manifest or the version need a whole new app file, and phones put that in by themselves too (`SelfUpdate.java`):
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle`, and build a release signed with the same key.
+2. Run `python3 tools/app.py path/to/signed.apk`, which fills `download/`, and push to `main`.
+
+On Android 12 and newer the app then replaces itself, on wifi, when nobody is using it and no reminder is close. On Android 8 to 11 it asks for one tap. Android refuses a file signed with any other key. `tools/selfupdate_test.py` tries the whole thing on a phone.
+
+Google is bringing in developer checks for apps installed from outside a store, starting to spread worldwide in January 2027. See [Android developer verification](https://developer.android.com/developer-verification/guides/faq).
 
 ## Where things are
 

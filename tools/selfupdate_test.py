@@ -11,11 +11,15 @@ def wait(f, s):
         time.sleep(3)
     return False
 adb('root'); time.sleep(3); adb('wait-for-device'); sh('settings put global auto_time 1; date -u ' + time.strftime('%m%d%H%M%Y.%S', time.gmtime())); sh('input keyevent 224; wm dismiss-keyguard; input keyevent 82; settings put global hide_error_dialogs 1')
-adb('uninstall', P); print(adb('install', APK, t=180)[-40:]); launch(); p = Page(); old = code()
+adb('forward', '--remove-all'); adb('uninstall', P); adb('logcat', '-c'); print(adb('install', APK, t=180)[-40:]); launch()
+try: p = Page()
+except RuntimeError:
+    shot('15b-stuck'); print(top(), sh(f'pidof {P}'), sh('cat /proc/net/unix | grep devtools'), '\n'.join(x[:200] for x in adb('logcat', '-d', t=120).splitlines() if re.search('AndroidRuntime|ANR|sidebyside', x))[-3000:]); sh(f'am force-stop {P}'); launch(); p = Page()
+old = code()
 p.js("(()=>{const s=__sbs.state,k=ENGINE.newKid('Amara');k.journal.push({id:'q',d:'2026-12-20',text:'Kept through the update',tags:['CL']});s.kids.push(k);s.cur=k.id;s.asked=1;__sbs.sync();return 1})()"); time.sleep(3); sh(f'am force-stop {P}'); sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS'); launch(); p = Page(); st = p.js('DEVICE.app()')
 check('starts on the older version, not yet allowed', st and not st['allowed'], (old, st)); check('Home asks once', 'Let the app update itself' in p.js("document.querySelector('.inner').textContent"))
 p.js("window.__a=[];const o_=window.onDevice;window.onDevice=(i,d)=>{if(i==='app')window.__a.push(d.state);o_(i,d)};DEVICE.appCtl('now');1"); time.sleep(12); check('does nothing until it is allowed', 'allow' in p.js('window.__a') and code() == old, p.js('window.__a'))
-p.js("document.querySelector('[data-a=appallow]').click();1"); time.sleep(4); shot('16-allow'); print(top()); t = tap('Allow from this source|Allow app installs|Side by Side'); time.sleep(3); shot('17-allowed'); sh('input keyevent 4'); time.sleep(3)
+p.js("document.querySelector('[data-a=appallow]').click();1"); time.sleep(4); shot('16-allow'); print(top()); t = tap('Allow from this source'); time.sleep(3); shot('17-allowed'); sh('input keyevent 4'); time.sleep(3)
 if 'app.sidebyside' not in top(): launch()
 p = Page(); st = p.js('DEVICE.app()'); check('Android’s switch turns it on', t and st['allowed'], st); check('Home stops asking', 'Let the app update itself' not in p.js("__sbs.go('home');document.querySelector('.inner').textContent")); p.js("__sbs.go('settings');document.querySelector('#s-updates').scrollIntoView();1"); shot('18-settings'); check('a background job is set', '.SelfUpdate' in sh('dumpsys jobscheduler'))
 # in use: it must wait

@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - name: Check the pages
         run: |
-          python3 tools/page.py check
+          python3 tools/page.py check && python3 tools/app.py check
           pip install playwright && python3 -m playwright install --with-deps chromium && python3 tools/page_test.py
       - name: Test and build
         env:
