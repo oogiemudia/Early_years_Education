@@ -10,6 +10,8 @@ An Android app that gives a parent small things to say and do with a young child
 - Ask tutor: your own claude.ai account in its own window, with prompts that say "my child"
 - Speak, to write notes by voice
 - 14 short games to play together, which close at mealtimes and in the hour before bed
+- A learning room: 230 real things for a playroom at home in 17 corners, which activities each one is for, guide prices, safety notes, and 54 UK places to borrow, find second-hand, bid or buy
+- Every activity lists what to have ready, how much, what helps to show it, and what to use if you haven't got it
 - Your home language beside the English words, in writing, photos and your own voice
 - A page for the nursery key worker, laid out by EYFS area, with a home support record
 - Several children, each with their own plan
@@ -59,6 +61,8 @@ Google is bringing in developer checks for apps installed from outside a store, 
 | `app/src/main/assets/www/js/words.js` | Photo words, nursery themes, stories and letter shapes |
 | `app/src/main/assets/www/js/engine.js` | Chooses the plan, moves steps up and down |
 | `app/src/main/assets/www/js/lessons.js` | Lessons, the library and the research page |
+| `app/src/main/assets/www/js/kit.js` | The learning room: every item, price, shop, skill box and safety rule |
+| `app/src/main/assets/www/js/need.js` | What each of the 132 activities needs from that list, and what to use instead |
 | `app/src/main/assets/www/js/ui.js`, `games.js`, `print.js` | Screens, games and A4 pages |
 | `app/src/main/java/app/sidebyside` | Alarms, reminders, widget, voice, photos, printing, the tutor, reader and video windows, and updates |
 
