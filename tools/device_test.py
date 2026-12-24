@@ -41,7 +41,7 @@ class Page:
             if m.get('id') == s.n:
                 r = m.get('result', {}); assert 'exceptionDetails' not in r, json.dumps(r.get('exceptionDetails'))[:300]; return r.get('result', {}).get('value')
 def launch(*extra): sh(f'am start -n {P}/.Main ' + ' '.join(extra)); time.sleep(6)
-def ui(): sh('uiautomator dump /sdcard/u.xml', t=90); return sh('cat /sdcard/u.xml')
+def ui(): sh('rm -f /sdcard/u.xml'); sh('uiautomator dump /sdcard/u.xml', t=90); return sh('cat /sdcard/u.xml') # never an old picture of the screen
 def tap(pat):
     for _ in range(4):
         m = re.search(r'<node[^>]*(?:text|content-desc)="(?:%s)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % pat, ui())
@@ -88,13 +88,21 @@ def _():
 def _():
     sh('input keyevent 3'); k = p.js('__sbs.state.kids[0].id')
     p.js("NativeBridge.schedule(JSON.stringify([{id:'%s|2026-12-28|bed',at:Date.now()+8000,slot:'play',slotName:'Playtime',title:'Playtime: Whose sock?',say:'Mine! Yours!',body:'Hold up a sock: \u201cWhose is it?\u201d'}]),1,'20:30')" % k)
-    def up(): sh('cmd statusbar expand-notifications'); time.sleep(1.5); r = 'Whose sock' in ui(); sh('cmd statusbar collapse'); time.sleep(1); return r
+    def up(): # only believe a look that really shows the notification shade
+        for _ in range(4):
+            sh('cmd statusbar expand-notifications'); time.sleep(2); t = ui(); sh('cmd statusbar collapse'); time.sleep(1)
+            if 'com.android.systemui' in t: return 'Whose sock' in t
+        return None
+    def wait(s):
+        t = time.time()
+        while time.time() - t < s:
+            if up(): return True
+            time.sleep(2)
+        return False
     t0 = time.time()
-    while not up() and time.time() - t0 < 90: time.sleep(2)
-    one = up(); print('first reminder after', round(time.time() - t0), 's, set for 8'); sh('cmd statusbar expand-notifications'); shot('04-reminder'); sh('cmd statusbar collapse'); sh('service call notification 1'); time.sleep(3); cleared = not up(); t0 = time.time()
-    while not up() and time.time() - t0 < 130: time.sleep(3)
-    two = cleared and up(); print('came back after', round(time.time() - t0), 's'); check('reminder repeats until done', one and two, (one, two))
-    sh('cmd statusbar expand-notifications'); time.sleep(2); ok = tap('We did it|WE DID IT'); time.sleep(8); sh('cmd statusbar collapse'); gone = not up(); check('"We did it" on the reminder stops it', ok and gone, (ok, gone))
+    one = wait(90); print('first reminder after', round(time.time() - t0), 's, set for 8'); sh('cmd statusbar expand-notifications'); shot('04-reminder'); sh('cmd statusbar collapse'); sh('service call notification 1'); time.sleep(3); cleared = up() is False; t0 = time.time()
+    two = cleared and wait(130); print('came back after', round(time.time() - t0), 's'); check('reminder repeats until done', one and two, (one, two))
+    sh('cmd statusbar expand-notifications'); time.sleep(2); ok = tap('We did it|WE DID IT'); time.sleep(8); sh('cmd statusbar collapse'); gone = up() is False; check('"We did it" on the reminder stops it', ok and gone, (ok, gone))
     launch(); check('and the app knows it was done', p.js("__sbs.state.kids[0].log.some(l=>l.slot==='bed'&&l.d==='2026-12-28')"), p.js('JSON.stringify(__sbs.state.kids[0].log)'))
 @step('nursery theme shared from another app')
 def _():
