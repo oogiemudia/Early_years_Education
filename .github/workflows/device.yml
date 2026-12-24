@@ -6,6 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy: { fail-fast: false, matrix: { api: [29, 34, 36] } }
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -13,23 +14,23 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; pip install websocket-client pillow
           S=$ANDROID_HOME; T=$S/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | $T/sdkmanager --licenses >/dev/null || true; $T/sdkmanager "emulator" "platform-tools" "$I" >/dev/null
-          echo no | $T/avdmanager create avd -n t -k "$I" -d pixel_5 --force
-          echo "$S/platform-tools" >> $GITHUB_PATH; echo "hw.camera.front=emulated" >> ~/.android/avd/t.avd/config.ini; echo "hw.camera.back=virtualscene" >> ~/.android/avd/t.avd/config.ini
+          mkdir -p $ANDROID_AVD_HOME out; echo no | $T/avdmanager create avd -n t -k "$I" -d pixel_5 --force
+          echo "$S/platform-tools" >> $GITHUB_PATH; echo "hw.camera.front=emulated" >> $ANDROID_AVD_HOME/t.avd/config.ini; echo "hw.camera.back=virtualscene" >> $ANDROID_AVD_HOME/t.avd/config.ini
           nohup $S/emulator/emulator -avd t -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 -cores 3 -camera-front emulated -camera-back emulated > /tmp/emu.log 2>&1 &
       - run: |
           adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20; adb shell input keyevent 82
           python3 tools/device_test.py check/debug.apk out check/final.apk
       - if: always()
         run: |
-          tail -5 /tmp/emu.log > out/emu.txt || true
+          mkdir -p out; tail -20 /tmp/emu.log > out/emu.txt || true
           python3 - <<'P'
           from PIL import Image; import glob
           fs = sorted(glob.glob('out/*.png')); ims = []
           for f in fs:
               try: i = Image.open(f).convert('RGB'); ims.append(i.resize((360, int(i.height * 360 / i.width))))
               except Exception as e: print(f, e)
-          c = 6; H = max(i.height for i in ims); s = Image.new('RGB', (c * 368, -(-len(ims) // c) * (H + 8)), '#777')
+          c = 6; H = max([i.height for i in ims] or [10]); ims = ims or [Image.new('RGB',(10,10))]; s = Image.new('RGB', (c * 368, -(-len(ims) // c) * (H + 8)), '#777')
           for k, i in enumerate(ims): s.paste(i, ((k % c) * 368, (k // c) * (H + 8)))
           s.save('out/sheet.jpg', quality=82)
           P
-          B=device-check-results-${{ matrix.api }}; mkdir /tmp/r && cp out/results.txt out/log.txt out/emu.txt out/sheet.jpg /tmp/r/ 2>/dev/null; cd /tmp/r && git init -q -b $B && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -qm results && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
+          B=device-check-results-${{ matrix.api }}; mkdir /tmp/r; cp out/*.txt out/sheet.jpg /tmp/r/ || true; cd /tmp/r && git init -q -b $B && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -qm results && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
