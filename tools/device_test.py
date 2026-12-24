@@ -45,7 +45,7 @@ def tap(pat):
     return False
 
 api = int(sh('getprop ro.build.version.sdk').strip()); print('Android API', api, sh("dumpsys package com.google.android.webview | grep versionName | head -1").strip())
-sh('settings put global window_animation_scale 0; settings put system screen_off_timeout 1800000; settings put secure show_ime_with_hard_keyboard 0')
+sh('settings put global window_animation_scale 0; settings put system screen_off_timeout 1800000; settings put secure show_ime_with_hard_keyboard 0; settings put global hide_error_dialogs 1')
 adb('root'); time.sleep(3); adb('wait-for-device'); sh('settings put global auto_time 0; setprop persist.sys.timezone Europe/London; date 122815402026.00; am broadcast -a android.intent.action.TIME_SET >/dev/null'); print(sh('date'))
 adb('uninstall', P); print(adb('install', APK, t=180)[-60:]); adb('logcat', '-c'); launch(); shot('01-setup'); p = Page()
 
@@ -83,7 +83,7 @@ def _():
 def _():
     sh('input keyevent 3'); k = p.js('__sbs.state.kids[0].id')
     p.js("NativeBridge.schedule(JSON.stringify([{id:'%s|2026-12-28|bed',at:Date.now()+8000,slot:'play',slotName:'Playtime',title:'Playtime: Whose sock?',say:'Mine! Yours!',body:'Hold up a sock: \u201cWhose is it?\u201d'}]),1,'20:30')" % k)
-    def up(): return 'tag=' + k in sh('dumpsys notification --noredact | grep -E "NotificationRecord|tag="').replace('tag=null', '') or k in sh('dumpsys notification --noredact | grep NotificationRecord')
+    def up(): sh('cmd statusbar expand-notifications'); time.sleep(1.5); r = 'Whose sock' in ui(); sh('cmd statusbar collapse'); time.sleep(1); return r
     t0 = time.time()
     while not up() and time.time() - t0 < 90: time.sleep(2)
     one = up(); print('first reminder after', round(time.time() - t0), 's, set for 8'); sh('cmd statusbar expand-notifications'); shot('04-reminder'); sh('cmd statusbar collapse'); sh('service call notification 1'); time.sleep(3); cleared = not up(); t0 = time.time()
@@ -116,14 +116,22 @@ def _():
     check('games open', True)
 @step('photo')
 def _():
-    p.js("window.__ph=null;DEVICE.photo('camera').then(r=>{window.__ph=r});1"); time.sleep(6); shot('10-camera'); tap('NEXT|Next|Got it|While using the app|Not now|Deny'); tap('Shutter|Shutter button|Take photo|Capture photo') or sh('input keyevent 27'); time.sleep(4); tap('Done|OK|Save|Use photo'); time.sleep(4); r = p.js('window.__ph'); launch(); check('photo saved', r and r.get('name') and p.js("DEVICE.readFile('%s').length" % r['name']) > 500, r)
+    p.js("window.__ph=null;DEVICE.photo('camera').then(r=>{window.__ph=r});1"); time.sleep(6); shot('10-camera'); 
+    for _i in range(9):
+        x = ui()
+        if P in x: break
+        for w in ('NEXT|Next|Got it|While using the app|Allow only while using the app|Not now|Deny', 'Done|OK|Save|Use photo', 'Shutter|Shutter button|Take photo|Capture photo'):
+            if re.search('(?:text|content-desc)="(?:%s)"' % w, x): tap(w); break
+        else: sh('input keyevent 27')
+        time.sleep(4)
+    shot('10b-after'); r = p.js('window.__ph'); launch(); check('photo saved', r and r.get('name') and p.js("DEVICE.readFile('%s').length" % r['name']) > 500, r)
 @step('widget')
 def _():
-    k = p.js('__sbs.state.kids[0].id'); p.js("NativeBridge.schedule(JSON.stringify([{id:'%s|2026-12-28|out',at:Date.now()+3600000,slot:'out',slotName:'Out and about',title:'Out and about: Red light, green light',say:'Stop! Go!',body:'Walk, then stop.'}]),20,'20:30')" % k); ok = p.js('DEVICE.pinWidget()'); time.sleep(4); shot('11-pin'); added = tap('Add automatically|Add to home screen|Add|ADD AUTOMATICALLY'); time.sleep(3); sh('input keyevent 3'); time.sleep(2)
+    p.js("(()=>{const k=__sbs.state.kids[0];k.log=k.log.filter(l=>l.slot!=='bed');__sbs.sync();return 1})()"); ok = p.js('DEVICE.pinWidget()'); time.sleep(4); shot('11-pin'); added = tap('Add automatically|Add to home screen|Add|ADD AUTOMATICALLY'); time.sleep(3); sh('input keyevent 3'); time.sleep(2)
     for _i in range(4):
         if 'We did it' in ui() or 'Say:' in ui(): break
         sh('input swipe 900 900 100 900 200'); time.sleep(1.5)
-    shot('12-widget'); check('widget on the home screen', 'Say:' in ui(), (ok, added)); t = tap('We did it'); time.sleep(8); shot('12b-widget-done'); check('"We did it" on the widget', t and 'Nothing planned' in ui())
+    shot('12-widget'); check('widget on the home screen', 'Say:' in ui(), (ok, added)); say = lambda: re.findall(r'text="([^"]*Say:|\u201c[^"]*|Nothing planned[^"]*)"', ui()); one = say(); t = tap('We did it'); time.sleep(8); shot('12b-widget-done'); two = say(); check('"We did it" on the widget moves it on', t and one != two and two, (t, one, two))
 @step('no crashes')
 def _():
     l = adb('logcat', '-d', t=120); open(f'{OUT}/log.txt', 'w').write('\n'.join(x for x in l.splitlines() if re.search(r'AndroidRuntime|chromium|sidebyside|' + re.escape(P), x))[-60000:]); bad = [x for x in l.splitlines() if ('FATAL EXCEPTION' in x or 'Process: ' + P in x or ('CONSOLE' in x and re.search('Uncaught|Error', x)))]; mine = [x for x in bad if P in x or 'CONSOLE' in x]; check('no crashes or script errors', not mine, mine[:4])
