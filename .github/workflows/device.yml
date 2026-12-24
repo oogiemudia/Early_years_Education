@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/links.py
+      - run: python3 tools/links.py; $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -E 'system-images;android-3[7-9]' | head -20
   build:
     runs-on: ubuntu-latest
     steps:
@@ -18,9 +18,10 @@ jobs:
           python3 tools/page.py check
           ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
           mkdir apks; cp app/build/outputs/apk/debug/*.apk apks/debug.apk; cp app/build/outputs/apk/release/*.apk apks/release-unsigned.apk
+          ./gradlew --no-daemon assembleDebug -Pvc=2 -Pvn=2.0.9; cp app/build/outputs/apk/debug/*.apk apks/self-old-unsigned.apk
           rm app/src/main/assets/www/page.json; echo 'window.PAGE = 1;' > app/src/main/assets/www/js/page.js; echo '// older' >> app/src/main/assets/www/js/ui.js; python3 tools/page.py
           ./gradlew --no-daemon assembleDebug; cp app/build/outputs/apk/debug/*.apk apks/old-page.apk; ls -la apks
-          B=device-check-results-36; mkdir /tmp/r; cp apks/release-unsigned.apk /tmp/r/; cd /tmp/r && git init -q -b $B && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -qm build && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
+          B=device-check-results-36; mkdir /tmp/r; cp apks/release-unsigned.apk apks/self-old-unsigned.apk /tmp/r/; cd /tmp/r && git init -q -b $B && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -qm build && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $B
       - uses: actions/upload-artifact@v4
         with: { name: apks, path: apks }
   phone:
@@ -44,7 +45,7 @@ jobs:
       - run: |
           adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 75; adb shell input keyevent 82
           python3 tools/device_test.py apks/debug.apk out $([ -f check/final.apk ] && echo check/older.apk check/final.apk) 2>&1 | tee out.log; A=${PIPESTATUS[0]}
-          python3 tools/live_test.py apks/old-page.apk out 2>&1 | tee -a out.log; B=${PIPESTATUS[0]}; mkdir -p out; cp out.log out/run.txt; exit $((A + B))
+          python3 tools/live_test.py apks/old-page.apk out 2>&1 | tee -a out.log; B=${PIPESTATUS[0]}; C=0; if [ -f check/self-old.apk ]; then python3 tools/selfupdate_test.py check/self-old.apk out 2>&1 | tee -a out.log; C=${PIPESTATUS[0]}; fi; mkdir -p out; cp out.log out/run.txt; exit $((A + B + C))
       - if: always()
         run: |
           mkdir -p out; tail -20 /tmp/emu.log > out/emu.txt || true
