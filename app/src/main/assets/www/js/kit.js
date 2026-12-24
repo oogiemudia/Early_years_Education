@@ -51,7 +51,7 @@
     ['soft', 'Blanket and one soft toy', 1, 1, 1, 9, 0, 15, 'H', 'char', 'feel', 'The same two things every time.', '', 'soft blanket'],
     ['faces', 'Feelings cards with real faces', 1, 1, 1.5, 7, 0, 15, 'M', 'tts amz', 'feel', 'Best made at home: your family being happy, sad, cross and scared.', '', 'emotions photo cards'],
     ['hand', 'Hand mirrors, acrylic', 2, 1, 1, 7, 6, 24, 'N', 'eyd tts', 'feel sound', 'Pull the face, name it. Later, watch lips make sounds.', 'Acrylic, never glass.', 'acrylic hand mirror'],
-    ['box', 'Calm box: squeeze ball, soft brush, family photo', 1, 1, 2, 7, 4, 15, 'M', 'works char', 'feel', 'Try each thing when {she} is calm, so it’s familiar when {she} isn’t.', '', 'sensory squeeze ball'],
+    ['box', 'Calm box: squeeze ball, soft brush, family photo', 1, 1, 2, 7, 4, 15, 'M', 'works char', 'feel', 'Try each thing when {she} {is} calm, so it’s familiar when {she} {isnt}.', '', 'sensory squeeze ball'],
     ['glitter', 'Glitter bottles', 2, 1, 1.5, 7, 0, 5, 'M', '', 'feel', 'Shake it, then breathe until it settles.', 'Glue the lid on.', ''],
     ['ears', 'Child-size ear defenders', 1, 2, 3, 7, 8, 20, 'U', 'amz ebay', 'feel solo', 'For hand dryers, parties and fireworks.', '', 'childrens ear defenders'],
     ['chew', 'Chew toy made for chewing', 1, 3, 2, 7, 6, 12, 'N', 'ls', 'feel', 'Only if sleeves and pencils get chewed.', 'Throw it away once it’s cut or torn.', 'chewy sensory toy'],
@@ -68,7 +68,7 @@
     ['feelb', 'Books about feelings, friends and starting nursery', 3, 1, 2, 6, 8, 25, 'U', 'wob char lib', 'feel speak', 'Pause on a face. “How is she feeling?”', '', 'feelings picture book'],
     ['facts', 'Photo fact books', 4, 2, 2, 9, 10, 30, 'U', 'wob char', 'join sort', 'Animals, bodies, building sites, space.', '', 'childrens photo encyclopedia'],
     ['bags', 'Story bags: one book, three props', 4, 1, 2, 6, 0, 20, 'M', 'char', 'story', 'Fill a drawstring bag with things from the story. Pull them out as you read.', '', 'story sack'],
-    ['blank', 'Blank books, or folded paper and a stapler', 5, 1, 2.5, 7, 3, 10, 'M', 'works baker', 'story marks', '{She} draws, you write the words {she} says.', 'Cover staple ends with tape.', 'blank books children'],
+    ['blank', 'Blank books, or folded paper and a stapler', 5, 1, 2.5, 7, 3, 10, 'M', 'works baker', 'story marks', '{She} draw{s}, you write the words {she} say{s}.', 'Cover staple ends with tape.', 'blank books children'],
     ['audio', 'Audio player with no screen', 1, 2, 3, 7, 30, 90, 'U', 'vin ebay', 'story sound', 'For quiet time. A story read by you still does more.', 'Set the volume limit.', 'yoto tonies player'],
     ['album', 'Family photo book with names', 1, 1, 0, 7, 5, 15, 'M', 'works', 'join feel', 'Faces and names in both languages. Good for goodbyes.', '', 'small photo album'],
     ['card', 'Library card', 1, 1, 0, 9, 0, 0, 'F', 'lib', 'story solo', 'Free, for babies too. {N} hands the books over.', '', '']
@@ -78,7 +78,7 @@
     ['stiff', 'Clear boxes with stiff lids', 3, 1, 1.5, 5, 0, 10, 'H', 'range', 'needs', 'Put a favourite thing inside. Now there’s a reason to ask.', '', 'clear screw top jars plastic'],
     ['teddy', 'A teddy who joins in', 1, 1, 1, 7, 0, 15, 'H', 'char', 'speak feel join', 'Teddy takes the toy. Teddy gets it wrong. {N} puts him right.', '', 'teddy bear'],
     ['puppets', 'Two hand puppets with mouths', 2, 1, 1, 7, 8, 25, 'U', 'vin ebay', 'speak story', 'A puppet can say “I was using that” before {N} can.', '', 'hand puppets animals'],
-    ['choice', 'Choice board with photo cards', 1, 1, 1.5, 5, 0, 6, 'M', '', 'needs', 'Two photos to begin with, not six. {She} takes one to you.', '', ''],
+    ['choice', 'Choice board with photo cards', 1, 1, 1.5, 5, 0, 6, 'M', '', 'needs', 'Two photos to begin with, not six. {She} take{s} one to you.', '', ''],
     ['first', 'First and then board', 1, 1, 2, 6, 0, 5, 'M', '', 'solo join', '“First coat, then park.” Then keep the promise.', '', ''],
     ['hook', 'Stick-on hook and loop dots', 1, 1, 2, 7, 3, 6, 'N', 'works hobby', 'needs', 'For moving photos on and off the boards.', '', 'hook and loop dots'],
     ['pics', 'Photo cards of real things', 2, 1, 1, 6, 8, 20, 'U', 'tts amz vin', 'join sort sound', 'Choose photographs over cartoons. Use five at a time.', '', 'real photo flashcards first words'],
@@ -102,7 +102,7 @@
     ['paint', 'Washable ready-mixed paint', 6, 1, 1.5, 9, 8, 20, 'N', 'works baker', 'marks', 'Red, blue, yellow, white, black, and a brown that matches your family.', '', 'washable ready mix paint'],
     ['brush', 'Thick brushes, rollers and sponges', 8, 1, 1.5, 7, 5, 15, 'N', 'works baker', 'marks', 'Whole-arm marks come before finger marks.', '', 'chubby paint brushes'],
     ['water', 'Decorator’s brush and a small bucket', 2, 1, 1.5, 6, 2, 8, 'H', 'bq', 'marks', 'Paint the fence with water. It dries, so start again.', 'Tip the bucket out after.', 'paint brush bucket'],
-    ['apron', 'Waterproof aprons', 2, 1, 1.5, 6, 5, 15, 'U', 'ikea vin', 'marks solo', 'On the low hook, so {she} gets it.', '', 'childrens painting apron'],
+    ['apron', 'Waterproof aprons', 2, 1, 1.5, 6, 5, 15, 'U', 'ikea vin', 'marks solo', 'On the low hook, so {she} get{s} it.', '', 'childrens painting apron'],
     ['splash', 'Wipe-clean floor mat', 1, 1, 0, 7, 5, 15, 'N', 'dunelm amz', 'marks', 'An old shower curtain works too.', '', 'splash mat'],
     ['glue', 'Glue sticks and PVA', 4, 1, 2, 9, 4, 10, 'N', 'works baker', 'marks', 'For the leftovers picture.', '', 'glue sticks pva'],
     ['sciss', 'Child-safe scissors, right- or left-handed', 2, 1, 2.5, 7, 3, 8, 'N', 'works tts', 'marks', 'Snip dough and straws first, then thin strips of paper.', 'Stay beside {him}.', 'childrens safety scissors'],
@@ -144,7 +144,7 @@
     ['bagsh', 'Shopping bag, purse and list', 1, 1, 2, 7, 0, 5, 'H', 'char', 'needs marks', 'Five things from the cupboard, one shopkeeper.', '', ''],
     ['menu', 'Café menu with photos', 1, 1, 2, 7, 0, 2, 'M', '', 'needs peers', 'Point, then say. “Banana, please.”', '', ''],
     ['cook', 'Play kitchen', 1, 2, 1.5, 7, 25, 110, 'U', 'fbm gum ikea', 'peers join', 'Often given away. Wipe down and add real pans.', 'Fix tall ones to the wall.', 'wooden play kitchen'],
-    ['doll', 'Dolls who look like your children', 2, 1, 1.5, 7, 15, 70, 'N', 'just kid mel', 'feel job', 'Wash, dress, feed, put to bed, and say how they feel.', '', 'black baby doll'],
+    ['doll', 'Dolls who look like your children', 2, 1, 1.5, 7, 15, 70, 'N', 'kid mel tts', 'feel job', 'Wash, dress, feed, put to bed, and say how they feel.', '', 'black baby doll'],
     ['dollk', 'Doll’s bed, blanket and clothes with real fastenings', 1, 2, 2, 7, 5, 20, 'U', 'char vin', 'solo feel', 'Buttons and zips are easier on somebody else.', '', 'dolls cot wooden clothes'],
     ['doc', 'Doctor’s kit', 1, 2, 2, 7, 6, 20, 'U', 'vin argos', 'feel speak', '“Where does it hurt?” Then swap.', '', 'toy doctors kit'],
     ['dress', 'Dressing up: hats, bags, scarves, your old clothes', 1, 1, 1.5, 7, 0, 10, 'H', 'char', 'join solo', 'Everyday clothes give more stories than costumes.', 'Shorten long straps and cords.', ''],
@@ -180,7 +180,7 @@
     ['songs', 'Song basket: one object for each song', 6, 1, 0.5, 5, 0, 5, 'M', '', 'sound needs', '{N} picks the duck, you both sing the duck song.', '', ''],
     ['play', 'Playlist of your family’s music', 1, 1, 0, 9, 0, 0, 'F', '', 'sound', 'The songs you grew up with, in your language.', '', ''],
     ['stick', 'Rhythm sticks', 4, 1, 2, 7, 3, 8, 'N', 'tts amz', 'sound peers', 'Tap {her} name. Tap yours.', '', 'rhythm sticks children'],
-    ['drum', 'A real drum', 1, 2, 1, 9, 12, 50, 'U', 'char gum', 'sound peers', 'You play, {she} answers.', '', 'childrens djembe drum'],
+    ['drum', 'A real drum', 1, 2, 1, 9, 12, 50, 'U', 'char gum', 'sound peers', 'You play, {she} answer{s}.', '', 'childrens djembe drum'],
     ['bells', 'Bells, tambourine and shaker', 1, 2, 1, 7, 8, 20, 'U', 'vin tts', 'sound', 'Loud, quiet, fast, slow, stop.', 'Check small bells can’t come off.', 'childrens percussion set'],
     ['xylo', 'Xylophone or chime bars in tune', 1, 2, 1.5, 7, 12, 40, 'U', 'vin tts', 'sound', 'High and low. Play it before you buy it.', '', 'glockenspiel childrens tuned'],
     ['spk', 'Small speaker', 1, 2, 0, 9, 8, 30, 'U', 'argos', 'sound', 'On for a song, then off. Background sound makes talk harder.', '', 'bluetooth speaker small'],
@@ -223,19 +223,19 @@
     ['globe', 'Globe or big map', 1, 2, 3, 12, 6, 25, 'U', 'char works', 'join', 'Here’s where we live. Here’s where Grandma was born.', '', 'childrens globe'],
     ['sky', 'Weather board with your own photos', 1, 2, 2, 6, 0, 3, 'M', '', 'join', 'Look out of the window, then choose.', '', ''],
     ['drop', 'Droppers and clear pots', 4, 2, 3, 7, 3, 8, 'N', 'amz tts', 'marks', 'Mix colours, one drop at a time.', '', 'jumbo pipettes'],
-    ['cam', 'Child’s camera, or an old phone in flight mode', 1, 3, 3, 9, 0, 40, 'U', 'vin ebay', 'join story', 'See what {she} thinks is worth a picture.', '', 'childrens digital camera'],
+    ['cam', 'Child’s camera, or an old phone in flight mode', 1, 3, 3, 9, 0, 40, 'U', 'vin ebay', 'join story', 'See what {she} think{s} is worth a picture.', '', 'childrens digital camera'],
     ['apart', 'Things to take apart', 1, 3, 4.5, 9, 0, 10, 'F', 'free', 'job', 'An old clock, a pen, a dead keyboard.', 'Cut the plug off and take batteries out. Never a TV or microwave.', '']
   ];
   Z.jobs = [
     ['jug', 'Small jug', 2, 1, 1.5, 7, 0, 5, 'U', 'char', 'job solo', 'Pouring {her} own drink is a real job with an end.', '', ''],
-    ['serve', 'Tray with handles, and napkins', 1, 1, 2, 7, 2, 8, 'U', 'ikea char', 'job peers', '{She} gives them out. One for everyone.', '', 'small serving tray'],
+    ['serve', 'Tray with handles, and napkins', 1, 1, 2, 7, 2, 8, 'U', 'ikea char', 'job peers', '{She} give{s} them out. One for everyone.', '', 'small serving tray'],
     ['cut', 'Real small cutlery and plates', 2, 1, 1.5, 6, 4, 15, 'N', 'ikea', 'job solo sort', 'In a low drawer, so {she} can lay the table.', '', 'childrens cutlery stainless'],
     ['sweep', 'Child-size brush, dustpan and mop', 1, 1, 1.5, 7, 6, 20, 'N', 'tts amz', 'job', 'Tape a square on the floor and sweep into it.', '', 'childrens broom dustpan real'],
     ['wash', 'Laundry basket and pegs', 1, 1, 1.5, 7, 0, 8, 'H', '', 'job sort', 'Find the pairs, post the socks.', '', ''],
     ['step', 'Step stool', 1, 1, 1.5, 7, 5, 25, 'U', 'ikea char', 'job solo', 'For the sink and the light switch.', 'Rubber feet.', 'childrens step stool'],
     ['clean', 'Flannel, soap and towel within reach', 1, 1, 1.5, 7, 2, 10, 'H', 'tesco', 'solo', 'Low mirror, own flannel, no rush.', '', ''],
     ['easy', 'Easy clothes: stretchy waists, big zips', 1, 1, 2, 5, 0, 20, 'H', 'vin char', 'solo', 'Clothes {she} can do alone teach more than a buckle board.', '', ''],
-    ['pack', 'Small backpack', 1, 1, 2, 7, 6, 20, 'U', 'vin argos', 'solo', '{She} packs one thing, then two, then checks a photo list.', '', 'small childrens backpack'],
+    ['pack', 'Small backpack', 1, 1, 2, 7, 6, 20, 'U', 'vin argos', 'solo', '{She} pack{s} one thing, then two, then check{s} a photo list.', '', 'small childrens backpack'],
     ['chart', 'Job board with photos', 1, 1, 2, 7, 0, 4, 'M', '', 'job', 'One job, the same time each day.', '', ''],
     ['knife', 'Child-safe knife and peeler', 1, 2, 2.5, 7, 4, 12, 'N', 'amz ikea', 'job marks', 'Banana first, then cucumber.', 'Stay beside {him}.', 'childrens safe knife set'],
     ['tower', 'Kitchen tower with sides', 1, 2, 1.5, 5, 30, 110, 'U', 'fbm vin', 'job join', 'Cooking together is the best talking time in the house.', 'Never by the hob. Check it doesn’t rock.', 'toddler learning tower'],
@@ -280,7 +280,7 @@
     ['keys', 'Keyboard for real tunes', 1, 3, 5, 12, 15, 70, 'U', 'gum char', 'sound', 'Coloured stickers on five notes.', 'Have the plug and lead checked.', 'keyboard casio yamaha used']
   ];
   Z.grown = [
-    ['rot', 'Lidded boxes for toys that are resting', 6, 1, 0, 9, 15, 45, 'N', 'range ikea', '', 'Swap on Sunday night while {she} sleeps. Old toys come back new.', '', 'storage boxes lids'],
+    ['rot', 'Lidded boxes for toys that are resting', 6, 1, 0, 9, 15, 45, 'N', 'range ikea', '', 'Swap on Sunday night while {she} sleep{s}. Old toys come back new.', '', 'storage boxes lids'],
     ['aid', 'First aid kit', 1, 1, 0, 9, 8, 20, 'N', 'tesco', '', 'High shelf, everyone knows where. Look for a free baby and child first aid session.', '', 'first aid kit home'],
     ['tube', 'Toilet-roll tube', 1, 1, 0, 3, 0, 0, 'H', '', '', 'If a toy fits inside it, a child under three can choke on it.', '', ''],
     ['lam', 'A4 laminator and pouches', 1, 2, 0, 9, 18, 45, 'U', 'works argos', '', 'For photo labels, menus and boards.', '', 'a4 laminator'],
@@ -309,17 +309,17 @@
   /* A box for each skill: what goes in, how to show it, and what to say */
   const BOXES = {
     needs: { in: 'bubbles stiff choice bagsh food', show: 'Blow once, close the lid, and say “More, please.” Open it. Do that twice.', turn: 'Hold the tub near your face. Count to five in your head. Any look, point, sign or word counts.', swap: '{N} is the bubble boss. You have to ask {him}.', end: '“Last one.” One big blow, lid on, back on the shelf together.', say: 'More, please.' },
-    speak: { in: 'puppets teddy crayon buttons', show: 'One puppet draws. The other takes its crayon. “Stop. I was using that.”', turn: 'Take {her} crayon with a cheeky face. Wait. Give it back the moment {she} says or shows anything.', swap: '{N} takes yours, and you use the words.', end: 'The puppets say sorry and share the pot.', say: 'I was using that.' },
+    speak: { in: 'puppets teddy crayon buttons', show: 'One puppet draws. The other takes its crayon. “Stop. I was using that.”', turn: 'Take {her} crayon with a cheeky face. Wait. Give it back the moment {she} say{s} or show{s} anything.', swap: '{N} takes yours, and you use the words.', end: 'The puppets say sorry and share the pot.', say: 'I was using that.' },
     peers: { in: 'duplo ball post timer', show: 'You and another grown-up post one lid each. “My turn. Your turn.”', turn: 'Give each child half the lids. You only say whose turn it is.', swap: 'One child gives the turns out.', end: 'Empty the box together and count the lids.', say: 'My turn, your turn.' },
-    solo: { in: 'jig timer first pack', show: 'Turn the timer over. “I’m getting a drink. Back when it’s empty.” Come back on time.', turn: 'Choose something {she} can already do. Go for one minute, then three, then five.', swap: '{She} turns the timer over and tells you to go.', end: 'Say what you saw. “You kept going while I was away.”', say: 'I can do it.' },
-    job: { in: 'serve tea jug chart', show: 'Carry one cup with two hands, put it down, and say “One for Daddy.”', turn: 'Hand over the tray. Lay one place as the picture of what finished looks like.', swap: '{She} gives you the job and checks it.', end: 'Tick it on the job board. Same time tomorrow.', say: 'All done.' },
-    feel: { in: 'hand faces teddy box', show: 'Look in the mirror and pull a sad face. “I’m sad. My ice cream fell.”', turn: 'Pick a card, copy the face together, and say the word.', swap: '{She} pulls a face and you guess.', end: 'Teddy chooses one thing from the calm box.', say: 'I feel…' },
-    join: { in: 'three farm pics bag', show: 'Take out two spoons. “Big spoon. Little spoon.”', turn: '{She} takes one out. You add one word to whatever {she} says.', swap: '{She} hides an animal and gives you clues.', end: 'Put them to bed. “Night night, big cow.”', say: 'Big cow.' },
-    story: { in: 'repeat bags blank torch', show: 'Take one thing out of the bag, then open the book and find it.', turn: 'Read it, stopping before the last word of the line that repeats.', swap: '{She} turns the pages and tells you what happens.', end: '{She} chooses which book sleeps on top.', say: 'And then…' },
-    sound: { in: 'sbox shake stick rhyme', show: 'Shake one tin, then hunt for the one that matches.', turn: 'Eyes closed. Make a sound. Wait for the guess.', swap: '{She} makes the sound and you guess.', end: 'Tap out {her} name, then put the sticks to bed quietly.', say: 'Listen. What’s that?' },
-    marks: { in: 'crayon roll tray sciss dough', show: 'Squash dough for two minutes. Then draw one long line. “Down, down, stop.”', turn: 'Big paper, whole arm. Copy whatever {she} draws.', swap: '{She} draws and you copy it, even the scribbles.', end: '{She} signs it any way {she} likes. Up on the board.', say: 'Down, down, stop.' },
-    count: { in: 'count tins dice cloths', show: 'Move one shell into each hole and say one number for each.', turn: '“Can you give me three?” Then count them together.', swap: '{She} asks you, and you get one wrong on purpose.', end: 'Count them back into the box.', say: 'One, two, three. Three!' },
-    sort: { in: 'farm nature tins jig', show: 'Put two leaves together and one stone apart. “These are the same.”', turn: 'Hand {her} the next one. “Where does it go?” Accept {her} reason.', swap: '{She} makes a rule and you work it out.', end: 'Sort everything back to its own tub by the photo.', say: 'Same. Different.' }
+    solo: { in: 'jig timer first pack', show: 'Turn the timer over. “I’m getting a drink. Back when it’s empty.” Come back on time.', turn: 'Choose something {she} can already do. Go for one minute, then three, then five.', swap: '{She} turn{s} the timer over and tell{s} you to go.', end: 'Say what you saw. “You kept going while I was away.”', say: 'I can do it.' },
+    job: { in: 'serve tea jug chart', show: 'Carry one cup with two hands, put it down, and say “One for Daddy.”', turn: 'Hand over the tray. Lay one place as the picture of what finished looks like.', swap: '{She} give{s} you the job and check{s} it.', end: 'Tick it on the job board. Same time tomorrow.', say: 'All done.' },
+    feel: { in: 'hand faces teddy box', show: 'Look in the mirror and pull a sad face. “I’m sad. My ice cream fell.”', turn: 'Pick a card, copy the face together, and say the word.', swap: '{She} pull{s} a face and you guess.', end: 'Teddy chooses one thing from the calm box.', say: 'I feel…' },
+    join: { in: 'three farm pics bag', show: 'Take out two spoons. “Big spoon. Little spoon.”', turn: '{She} take{s} one out. You add one word to whatever {she} say{s}.', swap: '{She} hide{s} an animal and give{s} you clues.', end: 'Put them to bed. “Night night, big cow.”', say: 'Big cow.' },
+    story: { in: 'repeat bags blank torch', show: 'Take one thing out of the bag, then open the book and find it.', turn: 'Read it, stopping before the last word of the line that repeats.', swap: '{She} turn{s} the pages and tell{s} you what happens.', end: '{She} choose{s} which book sleeps on top.', say: 'And then…' },
+    sound: { in: 'sbox shake stick rhyme', show: 'Shake one tin, then hunt for the one that matches.', turn: 'Eyes closed. Make a sound. Wait for the guess.', swap: '{She} make{s} the sound and you guess.', end: 'Tap out {her} name, then put the sticks to bed quietly.', say: 'Listen. What’s that?' },
+    marks: { in: 'crayon roll tray sciss dough', show: 'Squash dough for two minutes. Then draw one long line. “Down, down, stop.”', turn: 'Big paper, whole arm. Copy whatever {she} draw{s}.', swap: '{She} draw{s} and you copy it, even the scribbles.', end: '{She} sign{s} it any way {she} like{s}. Up on the board.', say: 'Down, down, stop.' },
+    count: { in: 'count tins dice cloths', show: 'Move one shell into each hole and say one number for each.', turn: '“Can you give me three?” Then count them together.', swap: '{She} ask{s} you, and you get one wrong on purpose.', end: 'Count them back into the box.', say: 'One, two, three. Three!' },
+    sort: { in: 'farm nature tins jig', show: 'Put two leaves together and one stone apart. “These are the same.”', turn: 'Hand {her} the next one. “Where does it go?” Accept {her} reason.', swap: '{She} make{s} a rule and you work it out.', end: 'Sort everything back to its own tub by the photo.', say: 'Same. Different.' }
   };
 
   const RULES = [
@@ -364,7 +364,7 @@
     bq: ['new', 'B&Q', 'https://www.diy.com/', 'Wall fixings, builder’s tray, seeds, small spades.'],
     tesco: ['new', 'Your supermarket', 'https://www.tesco.com/', 'Flour, bubbles, pens, plants, first aid.'],
     amz: ['new', 'Amazon', 'https://www.amazon.co.uk/', 'Easy, but check who the real seller is. Many are outside the UK.', 'https://www.amazon.co.uk/s?k='],
-    tts: ['edu', 'TTS', 'https://www.tts-group.co.uk/', 'Nursery supplier. Blocks, timers, percussion, maths. Look at the price with VAT.', 'https://www.tts-group.co.uk/search?q='],
+    tts: ['edu', 'TTS', 'https://www.tts-group.co.uk/', 'Nursery supplier. Blocks, timers, percussion, maths. Look at the price with VAT.', 'https://www.tts-group.co.uk/search/?q='],
     eyd: ['edu', 'Early Years Direct', 'https://www.earlyyearsdirect.com/', 'Mirrors, light panels, balance.'],
     kcs: ['edu', 'KCS', 'https://www.kcs.co.uk/', 'Light panels and classroom basics.'],
     hope: ['edu', 'Hope Education', 'https://www.hope-education.co.uk/', 'Wooden blocks, tables and chairs.'],
@@ -378,7 +378,6 @@
     letter: ['edu', 'Letterbox Library', 'https://www.letterboxlibrary.com/', 'Inclusive books, chosen for schools and families.'],
     mel: ['edu', 'Melanin Child Stories', 'https://www.melaninchildstories.co.uk/', 'Inclusive books, dolls and puzzles.'],
     mantra: ['edu', 'Mantra Lingua', 'https://uk.mantralingua.com/', 'Books in English and your language side by side.'],
-    just: ['edu', 'Just Like Me Toys', 'https://justlikemetoys.co.uk/', 'Black dolls, boy dolls and clothes.'],
     kid: ['edu', 'The Kid Collective', 'https://thekidcollective.co.uk/collections/dolls', 'Miniland dolls in many skin tones.'],
     fbm: ['used', 'Facebook Marketplace', 'https://www.facebook.com/marketplace/', 'Best for big things near you: kitchens, tables, climbing frames. Pay when you collect.', 'https://www.facebook.com/marketplace/search/?query='],
     vin: ['used', 'Vinted', 'https://www.vinted.co.uk/', 'Best for bundles that post: bricks, books, puppets, animals.', 'https://www.vinted.co.uk/catalog?search_text='],
@@ -406,7 +405,7 @@
     fcy: ['free', 'Freecycle', 'https://www.freecycle.org/', 'The same idea, different neighbours.'],
     olio: ['free', 'Olio', 'https://olioapp.com/', 'Free things from people on your street.'],
     library: ['free', 'Your library', 'https://www.gov.uk/local-library-services', 'Books, rhyme time, and sometimes toys or story sacks to borrow.'],
-    toylib: ['free', 'Toy libraries', 'https://www.gov.uk/find-family-hubs-children-centres', 'Ask your family hub or council. Borrow before you buy.'],
+    toylib: ['free', 'Toy libraries', 'https://www.gov.uk/find-local-council', 'Ask your council or family hub if there is one. Borrow before you buy.'],
     dolly: ['free', 'Dolly Parton’s Imagination Library', 'https://imaginationlibrary.com/uk/', 'A free book each month until five, in the areas that take part.'],
     ff: ['free', 'Family Fund', 'https://www.familyfund.org.uk/', 'Grants for families on low incomes raising a disabled or seriously ill child. A diagnosis isn’t needed.']
   };

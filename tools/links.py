@@ -16,6 +16,6 @@ for k, _, name, u, find in shops + extra:
     for what, a in ((name, u), (name + ' search', find + 'wooden%20blocks' if find else '')):
         if not a: continue
         c = subprocess.run(['curl', '-sSL', '--compressed', '-m', '40', '-A', UA, '-H', 'Accept-Language: en-GB', '-w', '\n%{http_code} %{url_effective}', a], capture_output=True).stdout.decode('utf8', 'replace'); b, _, e = c.rpartition('\n'); t = re.search(r'<title[^>]*>(.*?)</title>', b, re.S | re.I); code = e[:3]; ok = code == '200'
-        shut = code in ('403', '429', '503', '405', '202'); bad += not (ok or shut); print('ok   ' if ok else 'SHUT ' if shut else 'CHECK', k, '|', what, '|', e[:150], '|', re.sub(r'\s+', ' ', t[1]).strip()[:80] if t else '', flush=True)
+        shut = code in ('403', '429', '503', '405', '202') or code == '400' and 'facebook' in a; bad += not (ok or shut); print('ok   ' if ok else 'SHUT ' if shut else 'CHECK', k, '|', what, '|', e[:150], '|', re.sub(r'\s+', ' ', t[1]).strip()[:80] if t else '', flush=True)
 print(len(shops), 'shops')
 print(bad, 'to look at'); sys.exit(0)
